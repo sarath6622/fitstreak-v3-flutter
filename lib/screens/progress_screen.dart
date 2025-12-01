@@ -9,6 +9,7 @@ import '../widgets/streak_card.dart';
 import '../widgets/metrics_grid.dart';
 import '../widgets/charts/volume_progression_chart.dart';
 import '../widgets/charts/muscle_distribution_chart.dart';
+import '../widgets/pr_section.dart';
 
 class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key});
@@ -124,55 +125,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
                     // Personal Records Section
                     SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 32),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    gradient: AppTheme.pinkGradient,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: const Icon(Icons.emoji_events_rounded, color: Colors.white, size: 20),
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  'Personal Records',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: isDark ? AppTheme.textPrimary : AppTheme.lightText,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ).animate().fadeIn(duration: 500.ms, delay: 700.ms).slideX(begin: -0.2, end: 0),
-                          const SizedBox(height: 16),
-                        ],
-                      ),
-                    ),
-
-                    // PRs List
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final prs = workoutProvider.prs.entries.toList();
-                            if (index >= prs.length) return null;
-                            
-                            final pr = prs[index];
-                            return _buildPRCard(pr.key, pr.value, isDark)
-                                .animate(delay: (700 + index * 50).ms)
-                                .fadeIn(duration: 500.ms)
-                                .slideX(begin: -0.2, end: 0);
-                          },
-                          childCount: workoutProvider.prs.length,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 24),
+                            PRSection(prs: workoutProvider.prs)
+                                .animate()
+                                .fadeIn(duration: 500.ms, delay: 700.ms)
+                                .slideY(begin: 0.2, end: 0),
+                          ],
                         ),
                       ),
                     ),
@@ -188,90 +150,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
     );
   }
 
-  Widget _buildPRCard(String exercise, double weight, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  Colors.white.withOpacity(0.1),
-                  Colors.white.withOpacity(0.05),
-                ]
-              : [
-                  Colors.white,
-                  Colors.grey.shade50,
-                ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.1),
-          width: 1.5,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              gradient: AppTheme.pinkGradient,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.fitness_center_rounded, color: Colors.white, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  exercise,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppTheme.textPrimary : AppTheme.lightText,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Personal Best',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isDark ? AppTheme.textTertiary : AppTheme.lightTextSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${weight.toStringAsFixed(1)}',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.accentPink,
-                  height: 1,
-                ),
-              ),
-              Text(
-                'kg',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? AppTheme.textSecondary : AppTheme.lightTextSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+
 
   Widget _buildProgressSkeleton(bool isDark) {
     return ListView(

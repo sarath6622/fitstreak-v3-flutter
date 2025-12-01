@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
@@ -95,8 +94,8 @@ class _ModernBottomNav extends StatelessWidget {
         ? Colors.black 
         : Colors.white;
     final borderColor = isDark
-        ? Colors.white.withOpacity(0.1)
-        : Colors.grey.withOpacity(0.2);
+        ? Colors.white.withValues(alpha: 0.1)
+        : Colors.grey.withValues(alpha: 0.2);
 
     return Container(
       decoration: BoxDecoration(

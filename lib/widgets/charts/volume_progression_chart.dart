@@ -26,8 +26,8 @@ class VolumeProgressionChart extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  Colors.white.withOpacity(0.1),
-                  Colors.white.withOpacity(0.05),
+                  Colors.white.withValues(alpha: 0.1),
+                  Colors.white.withValues(alpha: 0.05),
                 ]
               : [
                   Colors.white,
@@ -36,7 +36,7 @@ class VolumeProgressionChart extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.1),
+          color: isDark ? Colors.white.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.1),
           width: 1.5,
         ),
       ),
@@ -140,8 +140,8 @@ class VolumeProgressionChart extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          AppTheme.vibrantBlue.withOpacity(0.3),
-                          AppTheme.vibrantBlue.withOpacity(0.0),
+                          AppTheme.vibrantBlue.withValues(alpha: 0.3),
+                          AppTheme.vibrantBlue.withValues(alpha: 0.0),
                         ],
                       ),
                     ),
@@ -159,7 +159,7 @@ class VolumeProgressionChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Center(

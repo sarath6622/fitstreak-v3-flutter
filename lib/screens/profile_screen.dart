@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../providers/theme_provider.dart';
 import '../providers/user_profile_provider.dart';
@@ -8,7 +10,9 @@ import '../providers/workout_provider.dart';
 import '../theme/app_theme.dart';
 import '../services/firebase_auth_service.dart';
 import '../widgets/edit_profile_dialog.dart';
+import '../config/warmup_config.dart';
 import 'body_measurements_screen.dart';
+import 'notification_settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -61,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 margin: const EdgeInsets.all(20),
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
@@ -435,17 +439,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icons.tune_rounded,
               isDark,
               [
-                _buildSwitchTile(
-                  'Notifications',
-                  profile?.notificationsEnabled ?? true,
+                _buildInfoTile(
+                  'Notification Settings',
+                  'Customize your reminders',
                   Icons.notifications_rounded,
                   isDark,
-                  (value) async {
-                    if (profile != null) {
-                      await profileProvider.updateProfile(
-                        profile.copyWith(notificationsEnabled: value),
-                      );
-                    }
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationSettingsScreen(),
+                      ),
+                    );
                   },
                 ),
                 _buildInfoTile(

@@ -8,9 +8,12 @@ import '../services/firestore_service.dart';
 import '../models/tracking_models.dart';
 import '../models/exercise_progress.dart';
 import '../widgets/particles_painter.dart';
+import '../config/warmup_config.dart';
 import 'dart:math' as math;
 
 class RevolutionaryWorkoutScreen extends StatefulWidget {
+  const RevolutionaryWorkoutScreen({super.key});
+
   const Revolution
 
 aryWorkoutScreen({super.key});
@@ -31,8 +34,9 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
   DateTime? _workoutStartTime;
   Timer? _workoutTimer;
   int _elapsedSeconds = 0;
-  Map<String, ExerciseProgress> _exerciseProgress = {};
+  final Map<String, ExerciseProgress> _exerciseProgress = {};
   List<WorkoutExercise> _exercises = [];
+  bool _requireMandatoryWarmup = true; // Default to enabled
 
   // Animation controllers
   late AnimationController _particleController;
@@ -140,7 +144,42 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
             return [];
           }
 
+          // Check user preference for mandatory warmup
+          final userDoc = await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .get();
+          _requireMandatoryWarmup = userDoc.data()?[WarmupConfig.settingsKey] as bool? ?? true;
+
           final exercises = <WorkoutExercise>[];
+          
+          // Inject warmup exercises if enabled
+          if (_requireMandatoryWarmup) {
+            final warmupData = WarmupConfig.getWarmupExercisesData();
+            for (var warmupExercise in warmupData) {
+              final exercise = WorkoutExercise(
+                id: warmupExercise['id'] as String,
+                name: warmupExercise['name'] as String,
+                muscleGroup: warmupExercise['muscleGroup'] as String,
+                sets: warmupExercise['sets'] as int,
+                repsRange: warmupExercise['repsRange'] as String,
+                equipment: toStringList(warmupExercise['equipment']),
+                primaryMuscleGroup: warmupExercise['primaryMuscleGroup'] as String?,
+                secondaryMuscleGroups: toStringList(warmupExercise['secondaryMuscleGroups']),
+                instructions: warmupExercise['instructions'] as String?,
+              );
+              exercises.add(exercise);
+              
+              // Initialize progress for warmup exercises
+              _exerciseProgress[exercise.id] = ExerciseProgress(
+                exerciseId: exercise.id,
+                targetSets: exercise.sets,
+                completedSets: [],
+              );
+            }
+          }
+          
+          // Add regular exercises
           for (int i = 0; i < exercisesData.length; i++) {
             final exerciseData = exercisesData[i];
             final exercise = WorkoutExercise(
@@ -177,9 +216,9 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
             }
 
             _exerciseProgress[exercise.id] = ExerciseProgress(
-              exercise: exercise,
+              exerciseId: exercise.id,
+              targetSets: exercise.sets,
               completedSets: completedSets,
-              totalSets: exercise.sets,
             );
           }
 
@@ -237,6 +276,52 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
     return _getCompletedSets() > 0;
   }
 
+  // Check if all warmup exercises are completed
+  bool _areWarmupsComplete() {
+    if (!_requireMandatoryWarmup) return true;
+    
+    for (var exercise in _exercises) {
+      if (exercise.isWarmup || exercise.id.startsWith('warmup_')) {
+        final progress = _exerciseProgress[exercise.id];
+        if (progress == null || !progress.isCompleted) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  // Check if an exercise is locked (warmups not complete)
+  bool _isExerciseLocked(int index) {
+    if (!_requireMandatoryWarmup) return false;
+    final exercise = _exercises[index];
+    // Warmup exercises are never locked
+    if (exercise.isWarmup || exercise.id.startsWith('warmup_')) return false;
+    // Regular exercises are locked if warmups aren't complete
+    return !_areWarmupsComplete();
+  }
+
+  // Get warmup completion count
+  int _getWarmupCompletionCount() {
+    if (!_requireMandatoryWarmup) return 0;
+    int count = 0;
+    for (var exercise in _exercises) {
+      if (exercise.isWarmup || exercise.id.startsWith('warmup_')) {
+        final progress = _exerciseProgress[exercise.id];
+        if (progress != null && progress.isCompleted) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  // Get total warmup exercises count
+  int _getTotalWarmupCount() {
+    if (!_requireMandatoryWarmup) return 0;
+    return _exercises.where((e) => e.isWarmup || e.id.startsWith('warmup_')).length;
+  }
+
   void _showAchievementPopup(String text, String emoji) {
     setState(() {
       _achievementText = text;
@@ -256,6 +341,21 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
   }
 
   void _onExerciseTap(int index) {
+    // Check if exercise is locked
+    if (_isExerciseLocked(index)) {
+      HapticFeedback.mediumImpact();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('⚡ Complete warmup exercises first!'),
+          backgroundColor: const Color(0xFFEF4444),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    
     HapticFeedback.lightImpact();
     setState(() {
       _currentExerciseIndex = index;
@@ -323,7 +423,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
 
     if (_error != null || _todayWorkout == null) {
       return Scaffold(
-        backgroundColor: Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF0F172A),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -469,7 +569,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF7C3AED).withOpacity(0.4),
+                color: const Color(0xFF7C3AED).withValues(alpha: 0.4),
                 blurRadius: 20,
                 spreadRadius: 2,
                 offset: const Offset(0, 8),
@@ -513,7 +613,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -560,7 +660,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.2),
+                                        color: Colors.white.withValues(alpha: 0.2),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: const Row(
@@ -591,7 +691,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.white.withOpacity(0.7),
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   letterSpacing: 1,
                                 ),
                               ),
@@ -603,7 +703,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                         Container(
                           width: 1,
                           height: 50,
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha: 0.3),
                         ),
 
                         const SizedBox(width: 20),
@@ -659,7 +759,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
               style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: Colors.white.withOpacity(0.7),
+                color: Colors.white.withValues(alpha: 0.7),
                 letterSpacing: 0.5,
               ),
             ),
@@ -671,6 +771,8 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
 
   List<Widget> _buildExerciseCards() {
     List<Widget> cards = [];
+    bool warmupHeaderAdded = false;
+    bool mainWorkoutHeaderAdded = false;
 
     for (int i = 0; i < _exercises.length; i++) {
       final exercise = _exercises[i];
@@ -679,17 +781,84 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
       final isCompleted = progress?.isCompleted ?? false;
       final completedSetsCount = progress?.completedSets.length ?? 0;
       final lastWorkoutData = _getLastWorkoutData(i);
+      final isWarmup = exercise.isWarmup || exercise.id.startsWith('warmup_');
+      final isLocked = _isExerciseLocked(i);
+
+      // Add warmup section header
+      if (isWarmup && !warmupHeaderAdded && _requireMandatoryWarmup) {
+        cards.add(_buildSectionHeader(
+          '⚡ DAILY WARMUP',
+          '${_getWarmupCompletionCount()}/${_getTotalWarmupCount()} Complete',
+          _areWarmupsComplete(),
+        ));
+        warmupHeaderAdded = true;
+      }
+
+      // Add main workout section header
+      if (!isWarmup && !mainWorkoutHeaderAdded) {
+        cards.add(_buildSectionHeader(
+          '💪 MAIN WORKOUT',
+          _areWarmupsComplete() ? 'Unlocked' : 'Complete warmup to unlock',
+          _areWarmupsComplete(),
+        ));
+        mainWorkoutHeaderAdded = true;
+      }
 
       if (isCompleted) {
         cards.add(_buildCompletedExerciseCard(exercise, completedSetsCount, progress!));
       } else if (isActive) {
         cards.add(_buildActiveExerciseCard(exercise, progress!, lastWorkoutData));
       } else {
-        cards.add(_buildUpcomingExerciseCard(exercise, progress!));
+        cards.add(_buildUpcomingExerciseCard(exercise, progress!, isLocked));
       }
     }
 
     return cards;
+  }
+
+  Widget _buildSectionHeader(String title, String subtitle, bool isUnlocked) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      isUnlocked ? Icons.check_circle : Icons.lock,
+                      size: 14,
+                      color: isUnlocked ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isUnlocked ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildActiveExerciseCard(WorkoutExercise exercise, ExerciseProgress progress, String? lastData) {
@@ -716,7 +885,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFEF4444).withOpacity(0.4),
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.4),
                   blurRadius: 16,
                   spreadRadius: 2,
                   offset: const Offset(0, 6),
@@ -735,7 +904,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                         center: Alignment.topRight,
                         radius: 1.5,
                         colors: [
-                          Colors.white.withOpacity(0.2),
+                          Colors.white.withValues(alpha: 0.2),
                           Colors.transparent,
                         ],
                       ),
@@ -756,7 +925,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                             width: 56,
                             height: 56,
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: Colors.white.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
                             child: Stack(
@@ -769,7 +938,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: Colors.white.withOpacity(0.5),
+                                      color: Colors.white.withValues(alpha: 0.5),
                                       width: 2,
                                     ),
                                   ),
@@ -823,70 +992,40 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
 
                                 const SizedBox(height: 8),
 
-                                // Exercise name
-                                Text(
-                                  exercise.name.toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                    height: 1,
-                                    letterSpacing: 0.5,
+                                  // Exercise name
+                                  Text(
+                                    exercise.name.toUpperCase(),
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                      height: 1,
+                                      letterSpacing: 0.5,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
 
-                          // Progress indicator
-                          SizedBox(
-                            width: 60,
-                            height: 60,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                CircularProgressIndicator(
-                                  value: progressValue,
-                                  strokeWidth: 6,
-                                  backgroundColor: Colors.white.withOpacity(0.3),
-                                  valueColor: const AlwaysStoppedAnimation(Colors.white),
-                                ),
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '$completedSetsCount',
-                                      style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    Text(
-                                      '/$totalSets',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white.withOpacity(0.7),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                            // Video Button
+                            if (exercise.effectiveGifUrl != null)
+                              IconButton(
+                                icon: const Icon(Icons.video_library, color: Colors.white),
+                                onPressed: () => _showExerciseDemo(exercise),
+                                tooltip: 'Watch demo',
+                              ),
+                          ],
+                        ),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // Exercise details
-                      Row(
-                        children: [
+                        // Exercise details
+                        Row(
+                          children: [
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: Colors.white.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -905,7 +1044,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: Colors.white.withOpacity(0.8),
+                                color: Colors.white.withValues(alpha: 0.8),
                               ),
                             ),
                         ],
@@ -922,7 +1061,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
+                              color: Colors.black.withValues(alpha: 0.2),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             ),
@@ -972,39 +1111,41 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
     );
   }
 
-  Widget _buildUpcomingExerciseCard(WorkoutExercise exercise, ExerciseProgress progress) {
+  Widget _buildUpcomingExerciseCard(WorkoutExercise exercise, ExerciseProgress progress, bool isLocked) {
     final completedSetsCount = progress.completedSets.length;
     final totalSets = exercise.sets;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFF334155),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          // Icon
-          Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              color: Color(0xFF334155),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.fitness_center,
-              color: Color(0xFF64748B),
-              size: 20,
-            ),
+    return Opacity(
+      opacity: isLocked ? 0.5 : 1.0,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1E293B),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isLocked ? const Color(0xFFEF4444).withValues(alpha: 0.3) : const Color(0xFF334155),
+            width: isLocked ? 2 : 1,
           ),
+        ),
+        child: Row(
+          children: [
+            // Icon
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: isLocked ? const Color(0xFFEF4444).withValues(alpha: 0.2) : const Color(0xFF334155),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isLocked ? Icons.lock : Icons.fitness_center,
+                color: isLocked ? const Color(0xFFEF4444) : const Color(0xFF64748B),
+                size: 20,
+              ),
+            ),
 
-          const SizedBox(width: 14),
+            const SizedBox(width: 14),
 
           // Content
           Expanded(
@@ -1076,13 +1217,13 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF10B981).withOpacity(0.1),
-            const Color(0xFF059669).withOpacity(0.05),
+            const Color(0xFF10B981).withValues(alpha: 0.1),
+            const Color(0xFF059669).withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF10B981).withOpacity(0.3),
+          color: const Color(0xFF10B981).withValues(alpha: 0.3),
           width: 2,
         ),
       ),
@@ -1097,7 +1238,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF10B981).withOpacity(0.4),
+                  color: const Color(0xFF10B981).withValues(alpha: 0.4),
                   blurRadius: 12,
                   spreadRadius: 2,
                 ),
@@ -1130,7 +1271,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withOpacity(0.2),
+                        color: const Color(0xFF10B981).withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Text(
@@ -1167,7 +1308,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF10B981).withOpacity(0.5),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.5),
                     blurRadius: 4,
                   ),
                 ],
@@ -1208,7 +1349,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
           end: Alignment.bottomCenter,
           colors: [
             Colors.transparent,
-            const Color(0xFF0F172A).withOpacity(0.8),
+            const Color(0xFF0F172A).withValues(alpha: 0.8),
             const Color(0xFF0F172A),
           ],
         ),
@@ -1276,7 +1417,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: canFinish ? [
                   BoxShadow(
-                    color: const Color(0xFF10B981).withOpacity(0.4),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.4),
                     blurRadius: 16,
                     spreadRadius: 2,
                   ),
@@ -1359,7 +1500,7 @@ class _RevolutionaryWorkoutScreenState extends State<RevolutionaryWorkoutScreen>
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF10B981).withOpacity(0.5),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.5),
                     blurRadius: 20,
                     spreadRadius: 4,
                   ),

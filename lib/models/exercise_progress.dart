@@ -65,4 +65,17 @@ class ExerciseProgress {
     final reps = completedSets.map((s) => s.reps).join(', ');
     return '$weights × $reps reps';
   }
+
+  // Create a copy with optional modifications
+  ExerciseProgress copyWith({
+    String? exerciseId,
+    int? targetSets,
+    List<SetData>? completedSets,
+  }) {
+    return ExerciseProgress(
+      exerciseId: exerciseId ?? this.exerciseId,
+      targetSets: targetSets ?? this.targetSets,
+      completedSets: completedSets ?? List.from(this.completedSets),
+    );
+  }
 }

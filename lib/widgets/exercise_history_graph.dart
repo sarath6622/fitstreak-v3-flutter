@@ -33,7 +33,7 @@ class ExerciseHistoryGraph extends StatelessWidget {
               height: 4,
               margin: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -62,7 +62,7 @@ class ExerciseHistoryGraph extends StatelessWidget {
                       exerciseName,
                       style: TextStyle(
                         fontSize: 14,
-                        color: Colors.white.withOpacity(0.6),
+                        color: Colors.white.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -72,7 +72,7 @@ class ExerciseHistoryGraph extends StatelessWidget {
                   icon: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: Colors.white.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.close, size: 20, color: Colors.white),
@@ -125,11 +125,11 @@ class ExerciseHistoryGraph extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.history, size: 64, color: Colors.white.withOpacity(0.2)),
+          Icon(Icons.history, size: 64, color: Colors.white.withValues(alpha: 0.2)),
           const SizedBox(height: 16),
           Text(
             'No history found',
-            style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 16),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 16),
           ),
         ],
       ),
@@ -153,10 +153,10 @@ class ExerciseHistoryGraph extends StatelessWidget {
           end: Alignment.bottomCenter,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -235,9 +235,9 @@ class ExerciseHistoryGraph extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B).withOpacity(0.5),
+        color: const Color(0xFF1E293B).withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,7 +246,7 @@ class ExerciseHistoryGraph extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
+              color: color.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 18),
@@ -265,7 +265,7 @@ class ExerciseHistoryGraph extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   fontSize: 12,
                 ),
               ),
@@ -291,7 +291,7 @@ class ExerciseHistoryGraph extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF1E293B),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.05)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           ),
           child: Row(
             children: [
@@ -299,7 +299,7 @@ class ExerciseHistoryGraph extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
+                  color: Colors.white.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -329,14 +329,14 @@ class ExerciseHistoryGraph extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${workout.sets.length} sets • Vol: ${workout.totalVolume.toStringAsFixed(0)}kg',
-                      style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
                     ),
                   ],
                 ),
               ),
               
               // Arrow
-              Icon(Icons.chevron_right, color: Colors.white.withOpacity(0.2)),
+              Icon(Icons.chevron_right, color: Colors.white.withValues(alpha: 0.2)),
             ],
           ),
         );
@@ -366,8 +366,8 @@ class TrendGraphPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF8B5CF6).withOpacity(0.3),
-          const Color(0xFF8B5CF6).withOpacity(0.0),
+          const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+          const Color(0xFF8B5CF6).withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
@@ -376,8 +376,8 @@ class TrendGraphPainter extends CustomPainter {
     final range = (maxVal - minVal) == 0 ? 10.0 : (maxVal - minVal);
     
     // Padding
-    final topPad = 20.0;
-    final bottomPad = 20.0;
+    const topPad = 20.0;
+    const bottomPad = 20.0;
     final graphHeight = size.height - topPad - bottomPad;
 
     final path = Path();

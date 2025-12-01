@@ -1,19 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
-import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:animated_text_kit/animated_text_kit.dart';
-import '../services/firebase_auth_service.dart';
-import '../services/firestore_service.dart';
 import '../providers/theme_provider.dart';
-import '../providers/workout_provider.dart';
 import '../providers/workout_provider.dart';
 import '../providers/nutrition_provider.dart';
 import '../providers/user_profile_provider.dart';
-import '../widgets/skeleton_loader.dart';
 import '../theme/app_theme.dart';
 import 'today_workout_screen.dart';
 import 'diet_tracking_screen.dart';
@@ -189,10 +181,10 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
           children: [
             Container(
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+                color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[200]!,
+                  color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey[200]!,
                 ),
               ),
               child: IconButton(
@@ -208,15 +200,15 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
             const SizedBox(width: 12),
             Container(
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
             shape: BoxShape.circle,
             border: Border.all(
-              color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[200]!,
+              color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey[200]!,
             ),
             boxShadow: [
               if (!isDark)
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -254,7 +246,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.3),
+            color: const Color(0xFF6366F1).withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -271,7 +263,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
               height: 150,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withValues(alpha: 0.1),
               ),
             ),
           ),
@@ -283,7 +275,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
               height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.05),
               ),
             ),
           ),
@@ -297,7 +289,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -323,7 +315,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                 Text(
                   hasTodayWorkout ? 'Continue your session' : 'Start your daily workout',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 14,
                   ),
                 ),
@@ -394,7 +386,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -448,7 +440,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                       color: isToday 
                           ? const Color(0xFF6366F1) 
                           : hasWorkout 
-                              ? const Color(0xFF10B981).withOpacity(0.2)
+                              ? const Color(0xFF10B981).withValues(alpha: 0.2)
                               : Colors.transparent,
                       shape: BoxShape.circle,
                       border: isToday || hasWorkout 
@@ -491,7 +483,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
         boxShadow: [
           if (!isDark)
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -505,7 +497,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF4B4B).withOpacity(0.1),
+                  color: const Color(0xFFFF4B4B).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFFF4B4B), size: 20),
@@ -567,7 +559,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                 ],
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     ).animate(delay: 400.ms).fadeIn(duration: 600.ms).slideY(begin: 0.2, end: 0);
@@ -598,7 +590,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
           boxShadow: [
             if (!isDark)
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -628,7 +620,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${burned.toStringAsFixed(0)}',
+                        burned.toStringAsFixed(0),
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -672,7 +664,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${eaten.toStringAsFixed(0)}',
+                          eaten.toStringAsFixed(0),
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -830,8 +822,8 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isReady 
-                        ? const Color(0xFF10B981).withOpacity(0.2)
-                        : const Color(0xFFF59E0B).withOpacity(0.2),
+                        ? const Color(0xFF10B981).withValues(alpha: 0.2)
+                        : const Color(0xFFF59E0B).withValues(alpha: 0.2),
                   ),
                 ),
                 child: Column(
@@ -1038,8 +1030,8 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
 
   Widget _buildSkeletonLoader(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05);
-    final highlightColor = isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.1);
+    final baseColor = isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05);
+    final highlightColor = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.1);
 
     return ListView(
       padding: EdgeInsets.only(
@@ -1102,12 +1094,12 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: isDark
-                      ? [Colors.white.withOpacity(0.1), Colors.white.withOpacity(0.05)]
-                      : [Colors.black.withOpacity(0.05), Colors.black.withOpacity(0.02)],
+                      ? [Colors.white.withValues(alpha: 0.1), Colors.white.withValues(alpha: 0.05)]
+                      : [Colors.black.withValues(alpha: 0.05), Colors.black.withValues(alpha: 0.02)],
                 ),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.1),
+                  color: isDark ? Colors.white.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.1),
                   width: 2,
                 ),
               ),
@@ -1146,9 +1138,9 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              child: Row(
+              child: const Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   Icon(Icons.refresh_rounded),
                   SizedBox(width: 8),
                   Text(

@@ -57,7 +57,7 @@ class MetricsGrid extends StatelessWidget {
           icon: Icons.calendar_today_rounded,
           value: '$activeDays',
           label: 'Active Days',
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             colors: [AppTheme.softMint, AppTheme.vibrantBlue],
           ),
           isDark: isDark,
@@ -81,8 +81,8 @@ class MetricsGrid extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  Colors.white.withOpacity(0.1),
-                  Colors.white.withOpacity(0.05),
+                  Colors.white.withValues(alpha: 0.1),
+                  Colors.white.withValues(alpha: 0.05),
                 ]
               : [
                   Colors.white,
@@ -91,7 +91,7 @@ class MetricsGrid extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.2) : Colors.black.withOpacity(0.1),
+          color: isDark ? Colors.white.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.1),
           width: 1.5,
         ),
       ),

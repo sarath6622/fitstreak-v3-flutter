@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 
 class WorkoutStatsHeader extends StatelessWidget {
   final int elapsedSeconds;
@@ -29,84 +30,91 @@ class WorkoutStatsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    return Container(
-      padding: const EdgeInsets.all(20),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2D3748),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildStat(
-            icon: Icons.timer,
-            label: 'Time',
-            value: _formatTime(elapsedSeconds),
-            color: Colors.white70,
-          ),
-          _buildDivider(),
-          _buildStat(
-            icon: Icons.local_fire_department,
-            label: 'Sets',
-            value: '$completedSets/$totalSets',
-            color: const Color(0xFFFF6B35),
-          ),
-          _buildDivider(),
-          _buildStat(
-            icon: Icons.fitness_center,
-            label: 'Volume',
-            value: '${totalVolume.toStringAsFixed(0)}kg',
-            color: const Color(0xFF7C3AED),
-          ),
-          if (calories != null && calories! > 0) ...[
-            _buildDivider(),
-            _buildStat(
-              icon: Icons.whatshot,
-              label: 'Calories',
-              value: '${calories!.toStringAsFixed(0)}',
-              color: const Color(0xFFFF9800),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.15),
+              width: 1,
             ),
-          ],
-        ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildStat(
+                label: 'TIME',
+                value: _formatTime(elapsedSeconds),
+                subValue: 'Active',
+                align: CrossAxisAlignment.start,
+              ),
+              _buildDivider(),
+              _buildStat(
+                label: 'SETS',
+                value: '$completedSets/$totalSets',
+                subValue: 'Done',
+                align: CrossAxisAlignment.center,
+              ),
+              _buildDivider(),
+              _buildStat(
+                label: 'VOLUME',
+                value: '${(totalVolume / 1000).toStringAsFixed(1)}k',
+                subValue: 'Kg',
+                align: CrossAxisAlignment.center,
+              ),
+              _buildDivider(),
+              _buildStat(
+                label: 'CALORIES',
+                value: (calories ?? 0).toStringAsFixed(0),
+                subValue: 'Kcal',
+                align: CrossAxisAlignment.end,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildStat({
-    required IconData icon,
     required String label,
     required String value,
-    required Color color,
+    required String subValue,
+    required CrossAxisAlignment align,
   }) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: align,
       children: [
-        Icon(icon, size: 24, color: color),
-        const SizedBox(height: 8),
         Text(
-          value,
-          style: const TextStyle(
-            fontSize: 20,
+          label,
+          style: TextStyle(
+            fontSize: 10,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: Colors.white.withValues(alpha: 0.5),
+            letterSpacing: 1.5,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          label,
+          value,
           style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: -0.5,
+          ),
+        ),
+        Text(
+          subValue,
+          style: TextStyle(
             fontSize: 12,
-            color: Colors.white54,
+            fontWeight: FontWeight.w500,
+            color: const Color(0xFF7C3AED).withValues(alpha: 0.8),
           ),
         ),
       ],
@@ -116,8 +124,8 @@ class WorkoutStatsHeader extends StatelessWidget {
   Widget _buildDivider() {
     return Container(
       width: 1,
-      height: 60,
-      color: Colors.white.withOpacity(0.1),
+      height: 40,
+      color: Colors.white.withValues(alpha: 0.1),
     );
   }
 }

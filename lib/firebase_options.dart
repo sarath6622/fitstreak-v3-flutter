@@ -60,8 +60,8 @@ class DefaultFirebaseOptions {
     projectId: 'fitstreak-51c3a',
     authDomain: 'fitstreak-51c3a.firebaseapp.com',
     storageBucket: 'fitstreak-51c3a.firebasestorage.app',
-    iosClientId: '1024482375277-your-ios-client-id.apps.googleusercontent.com',
-    iosBundleId: 'com.fitstreak.app',
+    iosClientId: '1024482375277-2ha4g6nne5fhltk5psm6ca8o1te0hee6.apps.googleusercontent.com',
+    iosBundleId: 'com.sarath.fitstreak',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(

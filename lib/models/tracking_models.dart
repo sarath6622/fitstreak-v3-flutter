@@ -5,6 +5,7 @@ class SetData {
   final double weight;
   final int reps;
   final bool isPR;
+  final bool isCompleted;
   final String? notes;
   final DateTime timestamp;
 
@@ -13,6 +14,7 @@ class SetData {
     required this.weight,
     required this.reps,
     this.isPR = false,
+    this.isCompleted = true,
     this.notes,
     required this.timestamp,
   });
@@ -22,6 +24,7 @@ class SetData {
     'weight': weight,
     'reps': reps,
     'isPR': isPR,
+    'isCompleted': isCompleted,
     'notes': notes,
     'timestamp': Timestamp.fromDate(timestamp),
   };
@@ -32,6 +35,7 @@ class SetData {
       weight: (json['weight'] as num).toDouble(),
       reps: json['reps'] as int,
       isPR: json['isPR'] as bool? ?? false,
+      isCompleted: json['isCompleted'] as bool? ?? true,
       notes: json['notes'] as String?,
       timestamp: (json['timestamp'] as Timestamp).toDate(),
     );

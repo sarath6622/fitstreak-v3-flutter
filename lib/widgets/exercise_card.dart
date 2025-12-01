@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/exercise_progress.dart';
 import '../models/workout_exercise.dart';
-import '../services/workout_service.dart';
-import 'exercise_state_indicator.dart';
+
 
 class ExerciseCard extends StatelessWidget {
   final WorkoutExercise exercise;
@@ -23,6 +22,14 @@ class ExerciseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      child: _buildCardContent(context),
+    );
+  }
+
+  Widget _buildCardContent(BuildContext context) {
     switch (progress.state) {
       case ExerciseState.notStarted:
         return _buildNotStartedCard(context);
@@ -43,11 +50,14 @@ class ExerciseCard extends StatelessWidget {
       onLongPress: onLongPress,
       child: Container(
         padding: const EdgeInsets.all(20),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFF1F2937),
-          border: Border.all(color: const Color(0xFF374151), width: 2),
-          borderRadius: BorderRadius.circular(16),
+          color: const Color(0xFF111111), // Very dark grey
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.1),
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
@@ -55,14 +65,14 @@ class ExerciseCard extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFF374151),
-                shape: BoxShape.circle,
+              decoration: BoxDecoration(
+                color: const Color(0xFF222222),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: const Icon(
                 Icons.fitness_center,
-                color: Color(0xFF9CA3AF),
-                size: 24,
+                color: Color(0xFF666666),
+                size: 20,
               ),
             ),
             const SizedBox(width: 16),
@@ -75,47 +85,61 @@ class ExerciseCard extends StatelessWidget {
                   Text(
                     exercise.name,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
+                      letterSpacing: -0.3,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '${exercise.muscleGroup} • ${exercise.sets} × ${exercise.reps}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF9CA3AF),
-                    ),
-                  ),
-                  if (lastWorkoutData != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'Last: $lastWorkoutData',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF6B7280),
+                  Row(
+                    children: [
+                      Text(
+                        '${exercise.sets} SETS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF888888),
+                          letterSpacing: 0.5,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 4,
+                        height: 4,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF444444),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${exercise.reps} REPS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF888888),
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
             
-            // Progress indicator
-            ExerciseStateIndicator(
-              completedSets: 0,
-              totalSets: exercise.sets,
-              activeColor: const Color(0xFF9CA3AF),
-              inactiveColor: const Color(0xFF4B5563),
-            ),
-            const SizedBox(width: 8),
-            
             // Chevron
-            const Icon(
-              Icons.chevron_right,
-              color: Color(0xFF9CA3AF),
-              size: 24,
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.arrow_forward_rounded,
+                color: Color(0xFF444444),
+                size: 16,
+              ),
             ),
           ],
         ),
@@ -132,20 +156,20 @@ class ExerciseCard extends StatelessWidget {
       },
       onLongPress: onLongPress,
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(24),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF7C3AED), Color(0xFF3B82F6)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+          color: const Color(0xFF1A1A1A), // Slightly lighter for active
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: const Color(0xFF7C3AED).withValues(alpha: 0.5),
+            width: 1,
           ),
-          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF7C3AED).withOpacity(0.4),
-              blurRadius: 12,
-              spreadRadius: 2,
+              color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -154,105 +178,110 @@ class ExerciseCard extends StatelessWidget {
           children: [
             // Header row
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: const Color(0xFF7C3AED).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.play_arrow, size: 16, color: Colors.white),
-                      SizedBox(width: 4),
-                      Text(
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF7C3AED),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Text(
                         'NOW LIFTING',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: Color(0xFFA78BFA),
+                          letterSpacing: 0.5,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Spacer(),
                 Text(
                   '${progress.completedCount}/${exercise.sets}',
                   style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
                     color: Colors.white,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             
             // Exercise name
             Text(
-              exercise.name.toUpperCase(),
+              exercise.name,
               style: const TextStyle(
-                fontSize: 24,
+                fontSize: 28,
                 fontWeight: FontWeight.w900,
                 color: Colors.white,
+                height: 1.1,
+                letterSpacing: -0.5,
               ),
             ),
+            const SizedBox(height: 8),
             Text(
-              'SET ${progress.completedCount + 1} OF ${exercise.sets}',
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.white70,
+              'Set ${progress.completedCount + 1} • ${exercise.reps} Reps',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white.withValues(alpha: 0.6),
+                fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
             
             // Progress dots
             Row(
               children: List.generate(exercise.sets, (index) {
                 final isCompleted = index < progress.completedCount;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Icon(
-                    isCompleted ? Icons.circle : Icons.circle_outlined,
-                    size: 12,
-                    color: isCompleted ? Colors.white : Colors.white70,
+                final isCurrent = index == progress.completedCount;
+                
+                return Expanded(
+                  child: Container(
+                    height: 4,
+                    margin: const EdgeInsets.only(right: 4),
+                    decoration: BoxDecoration(
+                      color: isCompleted 
+                          ? const Color(0xFF7C3AED) 
+                          : (isCurrent ? Colors.white : const Color(0xFF333333)),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 );
               }),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             
             // Continue button
-            SizedBox(
+            Container(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  onTap();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white.withOpacity(0.2),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF7C3AED),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Center(
+                child: Text(
+                  'Log Set',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Continue Workout',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward, size: 20),
-                  ],
                 ),
               ),
             ),
@@ -272,11 +301,14 @@ class ExerciseCard extends StatelessWidget {
       onLongPress: onLongPress,
       child: Container(
         padding: const EdgeInsets.all(20),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withOpacity(0.1),
-          border: Border.all(color: const Color(0xFF10B981), width: 2),
-          borderRadius: BorderRadius.circular(16),
+          color: const Color(0xFF059669).withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: const Color(0xFF059669).withValues(alpha: 0.3),
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
@@ -284,13 +316,13 @@ class ExerciseCard extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFF10B981),
-                shape: BoxShape.circle,
+              decoration: BoxDecoration(
+                color: const Color(0xFF059669).withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: const Icon(
-                Icons.check,
-                color: Colors.white,
+                Icons.check_rounded,
+                color: Color(0xFF34D399),
                 size: 24,
               ),
             ),
@@ -301,49 +333,27 @@ class ExerciseCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        exercise.name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(
-                        Icons.check_circle,
-                        color: Color(0xFF10B981),
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
                   Text(
-                    '${exercise.muscleGroup} • ${exercise.sets} × ${exercise.reps}',
+                    exercise.name,
                     style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF9CA3AF),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: Color(0xFF059669),
+                      color: Color(0xFF94A3B8),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Today: ${progress.getSummary()}',
+                    'Completed • ${progress.getSummary()}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF10B981),
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF34D399),
                     ),
                   ),
                 ],
               ),
-            ),
-            
-            // Progress indicator
-            ExerciseStateIndicator(
-              completedSets: progress.completedCount,
-              totalSets: exercise.sets,
-              activeColor: const Color(0xFF10B981),
             ),
           ],
         ),

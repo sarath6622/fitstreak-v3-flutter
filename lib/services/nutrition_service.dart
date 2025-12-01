@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/food_item.dart';
+import 'barcode_service.dart';
 
 class NutritionService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final BarcodeService _barcodeService = BarcodeService();
 
   // Local database of common foods
   // Values are generally per 100g or 1 unit
@@ -74,17 +76,121 @@ class NutritionService {
     FoodItem(id: 'pani_puri', name: 'Pani Puri', calories: 36, protein: 1, carbs: 8, fat: 0.5, servingSize: 1, servingUnit: 'puri'),
   ];
 
-  /// Search for food items in the local database
+  /// Search for food items with multi-tier approach:
+  /// 1. Search local USDA database
+  /// 2. Search Firestore custom_foods
+  /// 3. Fallback to Open Food Facts API and cache results
   Future<List<FoodItem>> searchFood(String query) async {
-    // Simulate network delay for realism
-    await Future.delayed(const Duration(milliseconds: 300));
-    
     if (query.isEmpty) return [];
     
     final lowerQuery = query.toLowerCase();
-    return _foodDatabase.where((item) {
-      return item.name.toLowerCase().contains(lowerQuery);
+    final List<FoodItem> allResults = [];
+
+    // 1. Search local USDA database with smart matching
+    final localResults = _foodDatabase.where((item) {
+      final itemName = item.name.toLowerCase();
+      // Prioritize word boundary matches over substring matches
+      return itemName.contains(lowerQuery);
     }).toList();
+    
+    // Filter for better matches - prioritize items that start with query or have word boundaries
+    final goodLocalMatches = localResults.where((item) {
+      final itemName = item.name.toLowerCase();
+      final words = itemName.split(' ');
+      // Check if query matches start of name or any complete word
+      return itemName.startsWith(lowerQuery) || 
+             words.any((word) => word.startsWith(lowerQuery));
+    }).toList();
+    
+    // If we have good local matches, use those
+    if (goodLocalMatches.isNotEmpty) {
+      allResults.addAll(goodLocalMatches);
+    } else if (localResults.isNotEmpty && localResults.length <= 3) {
+      // If we only have a few weak matches, include them but also search API
+      allResults.addAll(localResults);
+    }
+
+    // 2. Search Firestore custom_foods
+    try {
+      final customResults = await _searchCustomFoods(lowerQuery);
+      allResults.addAll(customResults);
+    } catch (e) {
+      print('Error searching custom foods: $e');
+    }
+
+    // 3. If no good results or only weak matches, fallback to Open Food Facts
+    if (allResults.isEmpty || (goodLocalMatches.isEmpty && localResults.length <= 3)) {
+      try {
+        final openFoodResults = await _barcodeService.searchByText(query);
+        if (openFoodResults.isNotEmpty) {
+          // Cache the first few results to Firestore
+          for (var food in openFoodResults.take(5)) {
+            await _saveCustomFood(food);
+          }
+          // If we had weak local matches, prioritize API results
+          if (allResults.isNotEmpty && goodLocalMatches.isEmpty) {
+            return [...openFoodResults, ...allResults];
+          }
+          allResults.addAll(openFoodResults);
+        }
+      } catch (e) {
+        print('Error searching Open Food Facts: $e');
+      }
+    }
+
+    return allResults;
+  }
+
+  /// Search Firestore custom_foods collection
+  Future<List<FoodItem>> _searchCustomFoods(String query) async {
+    try {
+      final snapshot = await _firestore
+          .collection('custom_foods')
+          .where('nameLower', isGreaterThanOrEqualTo: query)
+          .where('nameLower', isLessThan: query + 'z')
+          .limit(10)
+          .get();
+
+      return snapshot.docs.map((doc) {
+        final data = doc.data();
+        return FoodItem(
+          id: doc.id,
+          name: data['name'] ?? '',
+          calories: (data['calories'] ?? 0).toDouble(),
+          protein: (data['protein'] ?? 0).toDouble(),
+          carbs: (data['carbs'] ?? 0).toDouble(),
+          fat: (data['fat'] ?? 0).toDouble(),
+          servingSize: (data['servingSize'] ?? 100).toDouble(),
+          servingUnit: data['servingUnit'] ?? 'g',
+          quantity: 1.0,
+          mealType: null,
+        );
+      }).toList();
+    } catch (e) {
+      print('Error searching custom foods: $e');
+      return [];
+    }
+  }
+
+  /// Save a food item to Firestore custom_foods collection
+  Future<void> _saveCustomFood(FoodItem food) async {
+    try {
+      await _firestore.collection('custom_foods').doc(food.id).set({
+        'name': food.name,
+        'nameLower': food.name.toLowerCase(),
+        'calories': food.calories,
+        'protein': food.protein,
+        'carbs': food.carbs,
+        'fat': food.fat,
+        'servingSize': food.servingSize,
+        'servingUnit': food.servingUnit,
+        'source': 'openfoodfacts',
+        'createdAt': FieldValue.serverTimestamp(),
+        'usageCount': 0,
+      }, SetOptions(merge: true));
+    } catch (e) {
+      print('Error saving custom food: $e');
+    }
   }
 
   /// Get nutrition log for a specific date

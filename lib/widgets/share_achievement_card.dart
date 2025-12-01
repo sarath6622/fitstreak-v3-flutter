@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:glassmorphism/glassmorphism.dart';
 
 class ShareAchievementCard extends StatelessWidget {
   final String exerciseName;
@@ -33,7 +32,7 @@ class ShareAchievementCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF7C3AED).withOpacity(0.3),
+                  color: const Color(0xFF7C3AED).withValues(alpha: 0.3),
                   blurRadius: 30,
                   spreadRadius: 5,
                 ),
@@ -50,7 +49,7 @@ class ShareAchievementCard extends StatelessWidget {
                     height: 200,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFF7C3AED).withOpacity(0.1),
+                      color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
                     ),
                   ),
                 ),
@@ -62,7 +61,7 @@ class ShareAchievementCard extends StatelessWidget {
                     height: 150,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFF2196F3).withOpacity(0.1),
+                      color: const Color(0xFF2196F3).withValues(alpha: 0.1),
                     ),
                   ),
                 ),
@@ -74,11 +73,11 @@ class ShareAchievementCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Logo / Brand
-                      Row(
+                      const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.bolt, color: const Color(0xFFFFD700), size: 28),
-                          const SizedBox(width: 8),
+                          Icon(Icons.bolt, color: Color(0xFFFFD700), size: 28),
+                          SizedBox(width: 8),
                           Text(
                             'FITSTREAK',
                             style: TextStyle(
@@ -102,7 +101,7 @@ class ShareAchievementCard extends StatelessWidget {
                           fontStyle: FontStyle.italic,
                           shadows: [
                             Shadow(
-                              color: const Color(0xFFFFD700).withOpacity(0.5),
+                              color: const Color(0xFFFFD700).withValues(alpha: 0.5),
                               blurRadius: 10,
                             ),
                           ],
@@ -126,9 +125,9 @@ class ShareAchievementCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
+                          color: Colors.white.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white.withOpacity(0.2)),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
                         ),
                         child: Text(
                           weight,

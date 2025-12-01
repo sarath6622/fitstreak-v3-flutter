@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
 import '../services/workout_service.dart';
-import '../services/firestore_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class WorkoutTimelineScreen extends StatefulWidget {
-  const WorkoutTimelineScreen({Key? key}) : super(key: key);
+  const WorkoutTimelineScreen({super.key});
 
   @override
   State<WorkoutTimelineScreen> createState() => _WorkoutTimelineScreenState();
@@ -265,7 +264,7 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
                     isDark: isDark,
                     index: index,
                   );
-                }).toList(),
+                }),
 
                 const SizedBox(height: 20),
               ],
@@ -295,8 +294,8 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  Colors.white.withOpacity(0.05),
-                  Colors.white.withOpacity(0.02),
+                  Colors.white.withValues(alpha: 0.05),
+                  Colors.white.withValues(alpha: 0.02),
                 ]
               : [
                   Colors.white,
@@ -306,13 +305,13 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.1)
-              : Colors.grey.withOpacity(0.2),
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.grey.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -387,11 +386,11 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: _highlightedMuscle == muscle['name']
-                        ? muscle['color'].withOpacity(0.2)
+                        ? muscle['color'].withValues(alpha: 0.2)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: muscle['color'].withOpacity(0.3),
+                      color: muscle['color'].withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -434,7 +433,7 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.lightbulb,
                 color: AppTheme.warmAmber,
                 size: 20,
@@ -475,10 +474,10 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
                       }
                     });
                   },
-                  selectedColor: AppTheme.softMint.withOpacity(0.3),
+                  selectedColor: AppTheme.softMint.withValues(alpha: 0.3),
                   checkmarkColor: AppTheme.softMint,
                   backgroundColor: isDark
-                      ? Colors.white.withOpacity(0.05)
+                      ? Colors.white.withValues(alpha: 0.05)
                       : Colors.grey.shade200,
                   labelStyle: TextStyle(
                     color: isSelected
@@ -528,13 +527,13 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
               end: Alignment.bottomRight,
               colors: isSelected
                   ? [
-                      statusColor.withOpacity(0.15),
-                      statusColor.withOpacity(0.05),
+                      statusColor.withValues(alpha: 0.15),
+                      statusColor.withValues(alpha: 0.05),
                     ]
                   : isDark
                       ? [
-                          Colors.white.withOpacity(0.05),
-                          Colors.white.withOpacity(0.02),
+                          Colors.white.withValues(alpha: 0.05),
+                          Colors.white.withValues(alpha: 0.02),
                         ]
                       : [
                           Colors.white,
@@ -544,10 +543,10 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected
-                  ? statusColor.withOpacity(0.5)
+                  ? statusColor.withValues(alpha: 0.5)
                   : (isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.grey.withOpacity(0.2)),
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.grey.withValues(alpha: 0.2)),
               width: isSelected ? 2 : 1,
             ),
           ),
@@ -582,7 +581,7 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
                       height: 8,
                       decoration: BoxDecoration(
                         color: isDark
-                            ? Colors.white.withOpacity(0.1)
+                            ? Colors.white.withValues(alpha: 0.1)
                             : Colors.grey.shade300,
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -595,7 +594,7 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
                           gradient: LinearGradient(
                             colors: [
                               statusColor,
-                              statusColor.withOpacity(0.7),
+                              statusColor.withValues(alpha: 0.7),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(4),
@@ -658,7 +657,7 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
                     color: isSelected
                         ? statusColor
                         : (isDark
-                            ? Colors.white.withOpacity(0.3)
+                            ? Colors.white.withValues(alpha: 0.3)
                             : Colors.grey),
                     width: 2,
                   ),
@@ -697,14 +696,14 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
             end: Alignment.bottomCenter,
             colors: isDark
                 ? [
-                    const Color(0xFF0A0E21).withOpacity(0.0),
+                    const Color(0xFF0A0E21).withValues(alpha: 0.0),
                     const Color(0xFF0A0E21),
                     const Color(0xFF0A0E21),
                   ]
                 : [
-                    Colors.grey.shade50!.withOpacity(0.0),
-                    Colors.grey.shade50!,
-                    Colors.grey.shade50!,
+                    Colors.grey.shade50.withValues(alpha: 0.0),
+                    Colors.grey.shade50,
+                    Colors.grey.shade50,
                   ],
           ),
         ),
@@ -716,7 +715,7 @@ class _WorkoutTimelineScreenState extends State<WorkoutTimelineScreen>
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.white.withOpacity(0.1)
+                    ? Colors.white.withValues(alpha: 0.1)
                     : Colors.grey.shade200,
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -841,11 +840,11 @@ class RecoveryRingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 20;
-    final strokeWidth = 16.0;
+    const strokeWidth = 16.0;
 
     // Background ring
     final bgPaint = Paint()
-      ..color = Colors.grey.withOpacity(0.2)
+      ..color = Colors.grey.withValues(alpha: 0.2)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
@@ -869,7 +868,7 @@ class RecoveryRingPainter extends CustomPainter {
           highlightedMuscle == muscle['name'];
 
       final paint = Paint()
-        ..color = isHighlighted ? color : color.withOpacity(0.3)
+        ..color = isHighlighted ? color : color.withValues(alpha: 0.3)
         ..style = PaintingStyle.stroke
         ..strokeWidth = isHighlighted ? strokeWidth + 4 : strokeWidth
         ..strokeCap = StrokeCap.round;
@@ -921,7 +920,7 @@ class _WorkoutPreviewDialog extends StatelessWidget {
           color: isDark ? const Color(0xFF1A1F3A) : Colors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
           ),
         ),
         child: Column(
@@ -930,9 +929,9 @@ class _WorkoutPreviewDialog extends StatelessWidget {
             // Header
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: AppTheme.primaryGradient,
-                borderRadius: const BorderRadius.only(
+                borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
                 ),
@@ -957,7 +956,7 @@ class _WorkoutPreviewDialog extends StatelessWidget {
                           '${exercises.length} exercises • $duration min',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withValues(alpha: 0.8),
                           ),
                         ),
                       ],
@@ -983,7 +982,7 @@ class _WorkoutPreviewDialog extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.white.withOpacity(0.05)
+                          ? Colors.white.withValues(alpha: 0.05)
                           : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1093,7 +1092,7 @@ class _WorkoutPreviewDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(

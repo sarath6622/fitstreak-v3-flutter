@@ -9,6 +9,7 @@ class NutritionProvider extends ChangeNotifier {
   
   DailyNutritionLog? _todayLog;
   bool _isLoading = false;
+  bool _isSearching = false;
   String? _error;
 
   // Dynamic Goals
@@ -20,6 +21,7 @@ class NutritionProvider extends ChangeNotifier {
   // Getters
   DailyNutritionLog? get todayLog => _todayLog;
   bool get isLoading => _isLoading;
+  bool get isSearching => _isSearching;
   String? get error => _error;
   
   double get totalCalories => _todayLog?.totalCalories ?? 0;
@@ -187,8 +189,17 @@ class NutritionProvider extends ChangeNotifier {
   }
   
   /// Search for food
-  Future<List<FoodItem>> searchFood(String query) {
-    return _nutritionService.searchFood(query);
+  Future<List<FoodItem>> searchFood(String query) async {
+    _isSearching = true;
+    notifyListeners();
+    
+    try {
+      final results = await _nutritionService.searchFood(query);
+      return results;
+    } finally {
+      _isSearching = false;
+      notifyListeners();
+    }
   }
 
   /// Calculate daily nutrition goals based on user profile
@@ -215,8 +226,9 @@ class NutritionProvider extends ChangeNotifier {
     double activityFactor = 1.2; // Sedentary
     final workouts = profile.weeklyWorkoutGoal ?? 3;
     
-    if (workouts >= 6) activityFactor = 1.725; // Very Active
-    else if (workouts >= 4) activityFactor = 1.55; // Moderately Active
+    if (workouts >= 6) {
+      activityFactor = 1.725; // Very Active
+    } else if (workouts >= 4) activityFactor = 1.55; // Moderately Active
     else if (workouts >= 1) activityFactor = 1.375; // Lightly Active
 
     double tdee = bmr * activityFactor;

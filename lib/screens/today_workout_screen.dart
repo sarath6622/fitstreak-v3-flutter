@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer';
 import '../services/firestore_service.dart';
-import '../services/workout_service.dart';
 import '../services/calorie_service.dart';
 import '../services/user_profile_service.dart';
 import '../models/workout_exercise.dart';
 import '../models/tracking_models.dart';
 import '../models/exercise_progress.dart';
+import '../services/workout_service.dart';
+import '../services/notification_service.dart';
 import '../widgets/workout_stats_header.dart';
 import '../widgets/exercise_card.dart';
 import '../widgets/skeleton_loader.dart';
 import 'exercise_tracking_screen.dart';
+import '../services/workout_service.dart';
+
 
 part '_add_exercise_modal.dart';
 
@@ -39,17 +39,31 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
   Timer? _workoutTimer;
   int _elapsedSeconds = 0;
   double? _userWeightKg;
+
   double _totalCalories = 0;
+  bool _isPaused = false;
 
   // New: Track progress by exercise ID
-  Map<String, ExerciseProgress> _exerciseProgress = {};
+  final Map<String, ExerciseProgress> _exerciseProgress = {};
   List<WorkoutExercise> _exercises = [];
 
   @override
   void initState() {
     super.initState();
     _loadTodayWorkout();
+    // Initialize Live Activities
+
   }
+
+  // ... (existing code)
+
+
+
+  // ... (inside _loadTodayWorkout after data is loaded)
+  // await LiveActivityService().startWorkoutSession(...);
+
+  // ... (inside _finishWorkout)
+  // await LiveActivityService().endWorkoutSession();
 
   @override
   void dispose() {
@@ -62,7 +76,7 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
     
     _workoutTimer?.cancel();
     _workoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted && _workoutStartTime != null) {
+      if (mounted && _workoutStartTime != null && !_isPaused) {
         setState(() {
           _elapsedSeconds = DateTime.now().difference(_workoutStartTime!).inSeconds;
         });
@@ -137,7 +151,7 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
                   ? (e['repsPerSet'] as List).first.toString()
                   : (e['repsPerSet'] as String? ?? '8-12'),
             );
-          }).toList() as List<WorkoutExercise>;
+          }).toList();
 
           // Check for EXTRA exercises in logged workout that aren't in the plan
           if (loggedExercises != null) {
@@ -240,7 +254,16 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
         // Restore start time if available
         if (loggedWorkout != null && loggedWorkout['startedAt'] != null) {
           _workoutStartTime = DateTime.parse(loggedWorkout['startedAt']);
-          _startWorkoutTimer();
+          
+          // Check if workout was completed
+          if (loggedWorkout['completedAt'] != null) {
+            // Workout finished, don't start timer
+            _isPaused = true;
+            _elapsedSeconds = (loggedWorkout['duration'] as num?)?.toInt() ?? 0;
+          } else {
+            // Workout in progress, resume timer
+            _startWorkoutTimer();
+          }
         }
       }
 
@@ -249,6 +272,8 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
         _lastWorkout = lastWorkout;
         _isLoading = false;
       });
+
+
     } catch (e) {
       setState(() {
         _error = e.toString();
@@ -280,37 +305,18 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
     final progress = _exerciseProgress[exerciseId]!;
 
     // Get last workout history for this exercise
+    // Get last workout history for this exercise
     WorkoutHistory? history;
-    if (_lastWorkout != null) {
-      final lastExercises = _lastWorkout!['exercises'] as List<dynamic>?;
-      if (lastExercises != null && exerciseIndex < lastExercises.length) {
-        final lastExercise = lastExercises[exerciseIndex];
-        final lastWeights = (lastExercise['weight'] as List<dynamic>?)
-            ?.map((e) => (e as num).toDouble())
-            .toList();
-        final lastReps = lastExercise['repsPerSet'] is List
-            ? (lastExercise['repsPerSet'] as List<dynamic>).map((e) => (e as num).toInt()).toList()
-            : null;
-
-        if (lastWeights != null && lastWeights.isNotEmpty) {
-          List<SetData> sets = [];
-          for (int i = 0; i < lastWeights.length; i++) {
-            sets.add(SetData(
-              setNumber: i + 1,
-              weight: lastWeights[i],
-              reps: lastReps != null && i < lastReps.length ? lastReps[i] : 0,
-              timestamp: DateTime.now(),
-            ));
-          }
-
-          history = WorkoutHistory(
-            date: DateTime.now().subtract(const Duration(days: 5)),
-            sets: sets,
-            totalVolume: sets.fold(0, (sum, set) => sum + (set.weight * set.reps)),
-            hasPR: false,
-          );
-        }
+    try {
+      final historyList = await WorkoutService().getExerciseHistory(
+        FirebaseAuth.instance.currentUser!.uid, 
+        exercise.name
+      );
+      if (historyList.isNotEmpty) {
+        history = historyList.first;
       }
+    } catch (e) {
+      print('Error fetching history: $e');
     }
 
     await showModalBottomSheet<List<SetData>>(
@@ -345,6 +351,8 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
             
             // Auto-save after logging
             _saveProgress();
+            
+
           },
         ),
       ),
@@ -466,7 +474,7 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
     });
   }
 
-  Future<void> _saveProgress() async {
+  Future<void> _saveProgress({bool isFinished = false}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
@@ -522,6 +530,7 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
           'exercises': updatedExercises,
           'calories': calories,
           'updatedAt': DateTime.now().toIso8601String(),
+          if (isFinished) 'completedAt': DateTime.now().toIso8601String(),
         },
       );
 
@@ -558,6 +567,13 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
   Future<void> _finishWorkout() async {
     if (!_canFinishWorkout) return;
 
+    // Pause timer
+    setState(() {
+      _isPaused = true;
+    });
+    _workoutTimer?.cancel();
+    final pauseStart = DateTime.now();
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -585,10 +601,35 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
     );
 
     if (confirmed == true) {
-      _workoutTimer?.cancel(); // Stop timer
-      await _saveProgress();
+      // Timer is already stopped, proceed to save
+      await _saveProgress(isFinished: true);
+      
+      // Schedule Smart Notifications
+      try {
+        final muscles = _exercises.map((e) => e.muscleGroup).toSet().toList();
+        final notificationService = NotificationService();
+        
+        await notificationService.scheduleMuscleRecovery(muscles);
+        await notificationService.scheduleMotivationalQuotes();
+        
+        print('DEBUG: Scheduled smart notifications for $muscles');
+      } catch (e) {
+        print('Error scheduling notifications: $e');
+      }
+
       if (mounted) {
         Navigator.pop(context);
+      }
+    } else {
+      // Resume timer
+      // Adjust start time to ignore the pause duration
+      if (_workoutStartTime != null) {
+        final pauseDuration = DateTime.now().difference(pauseStart);
+        setState(() {
+          _workoutStartTime = _workoutStartTime!.add(pauseDuration);
+          _isPaused = false;
+        });
+        _startWorkoutTimer();
       }
     }
   }
@@ -675,31 +716,228 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
     }
   }
 
+
+  void _removeExercise(int index) async {
+    final exercise = _exercises[index];
+    final exerciseId = '${exercise.name}_$index';
+
+    // Store old progress to potentially restore if undoing or re-mapping
+    final oldProgress = Map<String, ExerciseProgress>.from(_exerciseProgress);
+
+    setState(() {
+      _exercises.removeAt(index);
+      _exerciseProgress.clear();
+      
+      // Rebuild progress map with new indices
+      for (int i = 0; i < _exercises.length; i++) {
+        final ex = _exercises[i];
+        // Try to find matching progress from old map
+        final oldKeyMatches = oldProgress.keys.where((k) => k.startsWith('${ex.name}_')).toList();
+        
+        ExerciseProgress? match;
+        if (oldKeyMatches.isNotEmpty) {
+           // Simple heuristic: take the first match. 
+           // In a real app, we'd need unique IDs to track moves correctly.
+           match = oldProgress[oldKeyMatches.first];
+           oldProgress.remove(oldKeyMatches.first);
+        }
+        
+        final newId = '${ex.name}_$i';
+        _exerciseProgress[newId] = match?.copyWith(exerciseId: newId) ?? ExerciseProgress(
+          exerciseId: newId,
+          targetSets: ex.sets,
+          completedSets: [],
+        );
+      }
+    });
+
+    await _saveProgress();
+    
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Removed ${exercise.name}'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _showReplaceExerciseModal(int index, WorkoutExercise currentExercise) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      final alternatives = await WorkoutService().getExercisesByMuscleGroup(
+        user.uid,
+        currentExercise.muscleGroup,
+      );
+      
+      if (mounted) Navigator.pop(context); // Hide loading
+
+      if (mounted) {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => DraggableScrollableSheet(
+            initialChildSize: 0.7,
+            minChildSize: 0.5,
+            maxChildSize: 0.9,
+            builder: (context, scrollController) => Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFF1E293B),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'Replace ${currentExercise.name}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scrollController,
+                      itemCount: alternatives.length,
+                      itemBuilder: (context, i) {
+                        final alt = alternatives[i];
+                        // Don't show the current exercise
+                        if (alt.name == currentExercise.name) return const SizedBox.shrink();
+
+                        return ListTile(
+                          title: Text(alt.name, style: const TextStyle(color: Colors.white)),
+                          subtitle: Text(alt.equipment.join(', '), style: const TextStyle(color: Colors.white54)),
+                          trailing: const Icon(Icons.chevron_right, color: Colors.white54),
+                          onTap: () {
+                            Navigator.pop(context);
+                            _replaceExercise(index, alt);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) Navigator.pop(context); // Hide loading
+      print('Error fetching alternatives: $e');
+    }
+  }
+
+  void _replaceExercise(int index, WorkoutExercise newExercise) async {
+    setState(() {
+      _exercises[index] = newExercise;
+      
+      // Reset progress for this slot
+      final exerciseId = '${newExercise.name}_$index';
+      _exerciseProgress[exerciseId] = ExerciseProgress(
+        exerciseId: exerciseId,
+        targetSets: newExercise.sets,
+        completedSets: [],
+      );
+    });
+
+    await _saveProgress();
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Replaced with ${newExercise.name}'),
+          backgroundColor: const Color(0xFF7C3AED),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  List<int> _getSortedIndices() {
+    final indices = List<int>.generate(_exercises.length, (i) => i);
+    
+    indices.sort((a, b) {
+      final exA = _exercises[a];
+      final exB = _exercises[b];
+      final idA = '${exA.name}_$a';
+      final idB = '${exB.name}_$b';
+      final progA = _exerciseProgress[idA]!;
+      final progB = _exerciseProgress[idB]!;
+      
+      // Priority: 
+      // 0: In Progress
+      // 1: Not Started
+      // 2: Completed
+      
+      int getPriority(ExerciseProgress p) {
+        if (p.isInProgress) return 0;
+        if (p.isNotStarted) return 1;
+        return 2;
+      }
+      
+      final priorityA = getPriority(progA);
+      final priorityB = getPriority(progB);
+      
+      if (priorityA != priorityB) {
+        return priorityA.compareTo(priorityB);
+      }
+      
+      // Stable sort by original index
+      return a.compareTo(b);
+    });
+    
+    return indices;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0A0A),
-        body: ListView.builder(
-          padding: const EdgeInsets.only(top: 100),
-          itemCount: 5,
-          itemBuilder: (context, index) => const SkeletonExerciseCard(),
+        backgroundColor: const Color(0xFF0F172A),
+        body: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation(const Color(0xFF7C3AED)),
+          ),
         ),
       );
     }
 
     if (_error != null || _todayWorkout == null) {
       return Scaffold(
+        backgroundColor: const Color(0xFF0F172A),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline, size: 64, color: Colors.red),
+              const Icon(Icons.error_outline, size: 64, color: Color(0xFFEF4444)),
               const SizedBox(height: 16),
-              Text(_error ?? 'No workout found for today'),
+              Text(
+                _error ?? 'No workout found for today',
+                style: const TextStyle(color: Colors.white),
+              ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _loadTodayWorkout,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF7C3AED),
+                  foregroundColor: Colors.white,
+                ),
                 child: const Text('Retry'),
               ),
             ],
@@ -712,137 +950,298 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
     final muscleGroups = _exercises.map((e) => e.muscleGroup).toSet().join(', ');
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          workoutName,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+      body: Stack(
+        children: [
+          // Background
+          Container(
+            color: Colors.black,
+          ),
+          
+          // Background Pattern (Subtle)
+          Opacity(
+            opacity: 0.05,
+            child: Container(
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: const NetworkImage('https://www.transparenttextures.com/patterns/carbon-fibre.png'),
+                  repeat: ImageRepeat.repeat,
+                ),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            child: Column(
+              children: [
+                // Custom Header
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    children: [
+                      // Back Button
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        Text(
-                          muscleGroups,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Add Exercise Button
-                  Container(
-                    margin: const EdgeInsets.only(right: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withOpacity(0.1)),
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: _showAddExerciseModal,
-                        borderRadius: BorderRadius.circular(16),
-                        child: const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Icon(
-                            Icons.add_rounded,
-                            color: Colors.white,
-                            size: 28,
-                          ),
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                          onPressed: () => Navigator.pop(context),
+                          splashRadius: 24,
                         ),
                       ),
-                    ),
-                  ),
-                  // Finish Workout Button
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: _canFinishWorkout
-                          ? const LinearGradient(
-                              colors: [Color(0xFF7C3AED), Color(0xFF9333EA)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            )
-                          : null,
-                      color: _canFinishWorkout ? null : const Color(0xFF4B5563),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: _canFinishWorkout
-                          ? [
-                              BoxShadow(
-                                color: const Color(0xFF7C3AED).withOpacity(0.4),
-                                blurRadius: 12,
-                                spreadRadius: 2,
+                      const SizedBox(width: 16),
+                      
+                      // Title
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              workoutName,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: -0.5,
                               ),
-                            ]
-                          : null,
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: _canFinishWorkout ? _finishWorkout : null,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Icon(
-                            Icons.check_circle_rounded,
-                            color: _canFinishWorkout ? Colors.white : Colors.white38,
-                            size: 28,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              muscleGroups.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white.withOpacity(0.6),
+                                letterSpacing: 1.0,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Add Exercise Button
+                      Container(
+                        margin: const EdgeInsets.only(right: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF7C3AED).withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF7C3AED).withOpacity(0.5),
                           ),
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: _showAddExerciseModal,
+                            borderRadius: BorderRadius.circular(12),
+                            child: const Padding(
+                              padding: EdgeInsets.all(10),
+                              child: Icon(
+                                Icons.add_rounded,
+                                color: Color(0xFFA78BFA),
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Scrollable Content
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: 100),
+                    children: [
+                      // Stats Header
+                      WorkoutStatsHeader(
+                        elapsedSeconds: _elapsedSeconds,
+                        completedSets: _totalCompletedSets,
+                        totalSets: _totalSets,
+                        totalVolume: _totalVolume,
+                        calories: _totalCalories,
+                      ),
+
+                      const SizedBox(height: 24),
+                      
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Text(
+                          'EXERCISES',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white.withOpacity(0.5),
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 12),
+
+                      // Exercise List
+                      Builder(
+                        builder: (context) {
+                          final sortedIndices = _getSortedIndices();
+                          
+                          return ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: sortedIndices.length,
+                            itemBuilder: (context, i) {
+                              final index = sortedIndices[i]; // Get original index
+                              final exercise = _exercises[index];
+                              final exerciseId = '${exercise.name}_$index';
+                              final progress = _exerciseProgress[exerciseId]!;
+                              final lastWorkoutData = _getLastWorkoutData(index);
+                              
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Dismissible(
+                                  key: Key(exerciseId),
+                                  direction: DismissDirection.horizontal,
+                                  confirmDismiss: (direction) async {
+                                    if (direction == DismissDirection.endToStart) {
+                                      // Delete (Swipe Left)
+                                      return await showDialog(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text('Remove Exercise?'),
+                                          content: Text('Remove ${exercise.name} from this workout?'),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context, false),
+                                              child: const Text('Cancel'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context, true),
+                                              child: const Text('Remove', style: TextStyle(color: Colors.red)),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    } else {
+                                      // Replace (Swipe Right)
+                                      await _showReplaceExerciseModal(index, exercise);
+                                      return false; // Don't dismiss, just replace
+                                    }
+                                  },
+                                  onDismissed: (direction) {
+                                    if (direction == DismissDirection.endToStart) {
+                                      _removeExercise(index);
+                                    }
+                                  },
+                                  background: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF3B82F6),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    alignment: Alignment.centerLeft,
+                                    padding: const EdgeInsets.only(left: 20),
+                                    child: const Row(
+                                      children: [
+                                        Icon(Icons.swap_horiz, color: Colors.white),
+                                        SizedBox(width: 8),
+                                        Text('Replace', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                      ],
+                                    ),
+                                  ),
+                                  secondaryBackground: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEF4444),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    alignment: Alignment.centerRight,
+                                    padding: const EdgeInsets.only(right: 20),
+                                    child: const Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Text('Remove', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                        SizedBox(width: 8),
+                                        Icon(Icons.delete_outline, color: Colors.white),
+                                      ],
+                                    ),
+                                  ),
+                                  child: ExerciseCard(
+                                    exercise: exercise,
+                                    progress: progress,
+                                    lastWorkoutData: lastWorkoutData,
+                                    onTap: () => _navigateToExerciseTracking(index),
+                                    onLongPress: () {
+                                      // Optional: Show options
+                                    },
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        }
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Floating Bottom Action Button (Finish)
+          Positioned(
+            left: 20,
+            right: 20,
+            bottom: 20,
+            child: SafeArea(
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 300),
+                opacity: _canFinishWorkout ? 1.0 : 0.0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF7C3AED), Color(0xFF6D28D9)],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF7C3AED).withOpacity(0.4),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: _canFinishWorkout ? _finishWorkout : null,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            Icon(Icons.check_circle_rounded, color: Colors.white),
+                            SizedBox(width: 8),
+                            Text(
+                              'Finish Workout',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
-
-            // Stats Header
-            WorkoutStatsHeader(
-              elapsedSeconds: _elapsedSeconds,
-              completedSets: _totalCompletedSets,
-              totalSets: _totalSets,
-              totalVolume: _totalVolume,
-              calories: _totalCalories,
-            ),
-
-            // Exercise List
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(top: 8, bottom: 20),
-                itemCount: _exercises.length,
-                itemBuilder: (context, index) {
-                  final exercise = _exercises[index];
-                  final exerciseId = '${exercise.name}_$index';
-                  final progress = _exerciseProgress[exerciseId]!;
-
-                  return ExerciseCard(
-                    exercise: exercise,
-                    progress: progress,
-                    onTap: () => _navigateToExerciseTracking(index),
-                    lastWorkoutData: _getLastWorkoutData(index),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

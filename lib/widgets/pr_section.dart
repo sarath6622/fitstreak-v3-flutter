@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../theme/app_theme.dart';
 
-class PRSection extends StatefulWidget {
+class PRSection extends StatelessWidget {
   final Map<String, double> prs;
 
   const PRSection({
@@ -9,53 +11,32 @@ class PRSection extends StatefulWidget {
   });
 
   @override
-  State<PRSection> createState() => _PRSectionState();
-}
-
-class _PRSectionState extends State<PRSection> {
-  String? _expandedCategory;
-
-  Map<String, List<MapEntry<String, double>>> _groupByCategory() {
-    final grouped = <String, List<MapEntry<String, double>>>{};
-
-    for (final entry in widget.prs.entries) {
-      // Simple category grouping - can be enhanced with a proper mapping
-      final category = _getMuscleGroup(entry.key);
-      grouped.putIfAbsent(category, () => []).add(entry);
-    }
-
-    return grouped;
-  }
-
-  String _getMuscleGroup(String exerciseName) {
-    final lower = exerciseName.toLowerCase();
-
-    if (lower.contains('bench') || lower.contains('chest') || lower.contains('press') && !lower.contains('shoulder')) {
-      return 'Chest';
-    } else if (lower.contains('squat') || lower.contains('leg') || lower.contains('lunge')) {
-      return 'Legs';
-    } else if (lower.contains('deadlift') || lower.contains('row') || lower.contains('pull')) {
-      return 'Back';
-    } else if (lower.contains('shoulder') || lower.contains('overhead')) {
-      return 'Shoulders';
-    } else if (lower.contains('curl') || lower.contains('tricep') || lower.contains('bicep')) {
-      return 'Arms';
-    }
-
-    return 'Other';
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final hasPRs = widget.prs.isNotEmpty;
-    final grouped = _groupByCategory();
+    final hasPRs = prs.isNotEmpty;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.grey[900],
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[800]!),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFF202023),
+            const Color(0xFF151517),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.08),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.5),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,146 +44,148 @@ class _PRSectionState extends State<PRSection> {
           // Header
           Row(
             children: [
-              const Icon(
-                Icons.emoji_events,
-                color: Colors.amber,
-                size: 22,
+              // Trophy Icon Container with Glow
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF502020), Color(0xFF301010)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFFFF453A).withValues(alpha: 0.3),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFF453A).withValues(alpha: 0.2),
+                      blurRadius: 12,
+                      spreadRadius: 0,
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Color(0xFFFF453A), // Vibrant red icon
+                  size: 20,
+                ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 16),
               const Text(
                 'Personal Records',
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
                   color: Colors.white,
+                  letterSpacing: 0.5,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // PR List
           if (hasPRs)
-            ...grouped.entries.map((categoryEntry) {
-              final category = categoryEntry.key;
-              final exercises = categoryEntry.value;
-              final isExpanded = _expandedCategory == category;
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: prs.length,
+              separatorBuilder: (context, index) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Divider(
+                  color: Colors.white.withValues(alpha: 0.05),
+                  height: 1,
+                ),
+              ),
+              itemBuilder: (context, index) {
+                final entry = prs.entries.elementAt(index);
+                final exerciseName = entry.key;
+                final weight = entry.value;
 
-              return Column(
-                children: [
-                  // Category Header
-                  InkWell(
-                    onTap: () {
-                      setState(() {
-                        _expandedCategory = isExpanded ? null : category;
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[850],
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.grey[800]!),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.fitness_center,
-                                color: Colors.deepPurple,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                category,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.grey[300],
-                                ),
-                              ),
-                            ],
-                          ),
-                          Icon(
-                            isExpanded
-                                ? Icons.keyboard_arrow_down
-                                : Icons.keyboard_arrow_right,
-                            color: Colors.grey[400],
-                            size: 18,
-                          ),
-                        ],
+                return Row(
+                  children: [
+                    // Exercise Name
+                    Expanded(
+                      child: Text(
+                        exerciseName,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.9),
+                          letterSpacing: 0.3,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
+                    
+                    const SizedBox(width: 16),
 
-                  // Exercises in category
-                  if (isExpanded)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 8),
-                      child: Column(
-                        children: exercises.map((exercise) {
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[850]?.withOpacity(0.5),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    exercise.key,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.white,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[800],
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    '${exercise.value.toStringAsFixed(1)} kg',
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.amber,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
+                    // Weight
+                    Text(
+                      '${weight.toStringAsFixed(1)}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.5,
                       ),
                     ),
-                ],
-              );
-            }).toList()
+                    const SizedBox(width: 4),
+                    Text(
+                      'kg',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white.withValues(alpha: 0.5),
+                      ),
+                    ),
+
+                    const SizedBox(width: 20),
+
+                    // Share Icon
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Sharing $exerciseName PR!'),
+                            duration: const Duration(seconds: 1),
+                            backgroundColor: const Color(0xFF151517),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.share_rounded,
+                          color: Color(0xFF9F5BFF), // Purple accent
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            )
           else
-            Text(
-              'No PRs recorded yet. Start logging workouts!',
-              style: TextStyle(
-                fontSize: 14,
-                fontStyle: FontStyle.italic,
-                color: Colors.grey[400],
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Text(
+                  'No PRs recorded yet. Start lifting!',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white.withValues(alpha: 0.4),
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
               ),
             ),
         ],

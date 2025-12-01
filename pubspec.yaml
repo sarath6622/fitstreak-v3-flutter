@@ -32,13 +32,27 @@ dependencies:
   animated_text_kit: ^4.2.2
   flutter_animate: ^4.5.0
   glassmorphism: ^3.0.0
+  mobile_scanner: ^7.0.0
+  flutter_local_notifications: ^19.5.0
+  timezone: ^0.10.1
+  # Temporarily disabled due to build issues
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#7C3AED"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
 
 flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/icon/

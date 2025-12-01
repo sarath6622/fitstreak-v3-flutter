@@ -102,18 +102,6 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                   return Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Left plates
-                      Transform.translate(
-                        offset: Offset(_leftPlateAnimation.value - 60, 0),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _buildPlate(height: 50, width: 12, color: const Color(0xFF9CA3AF)),
-                            const SizedBox(width: 4),
-                            _buildPlate(height: 50, width: 12, color: const Color(0xFF9CA3AF)),
-                          ],
-                        ),
-                      ),
                       // Bar
                       Transform.scale(
                         scale: _barScaleAnimation.value,
@@ -124,6 +112,18 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(4),
                           ),
+                        ),
+                      ),
+                      // Left plates
+                      Transform.translate(
+                        offset: Offset(_leftPlateAnimation.value - 60, 0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildPlate(height: 50, width: 12, color: const Color(0xFF9CA3AF)),
+                            const SizedBox(width: 4),
+                            _buildPlate(height: 50, width: 12, color: const Color(0xFF9CA3AF)),
+                          ],
                         ),
                       ),
                       // Right plates

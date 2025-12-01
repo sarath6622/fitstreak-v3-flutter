@@ -8,11 +8,14 @@ class RestTimerWidget extends StatefulWidget {
   final VoidCallback onComplete;
   final VoidCallback onSkip;
 
+  final String? title;
+
   const RestTimerWidget({
     super.key,
     required this.duration,
     required this.onComplete,
     required this.onSkip,
+    this.title,
   });
 
   @override
@@ -22,12 +25,15 @@ class RestTimerWidget extends StatefulWidget {
 class _RestTimerWidgetState extends State<RestTimerWidget> with SingleTickerProviderStateMixin {
   late Timer _timer;
   late int _remainingSeconds;
+  late DateTime _endTime;
   late AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
     _remainingSeconds = widget.duration;
+    _endTime = DateTime.now().add(Duration(seconds: widget.duration));
+    
     _controller = AnimationController(
       vsync: this,
       duration: Duration(seconds: widget.duration),
@@ -39,10 +45,15 @@ class _RestTimerWidgetState extends State<RestTimerWidget> with SingleTickerProv
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
+      
+      final now = DateTime.now();
+      final remaining = _endTime.difference(now).inSeconds;
+      
       setState(() {
-        if (_remainingSeconds > 0) {
-          _remainingSeconds--;
+        if (remaining > 0) {
+          _remainingSeconds = remaining;
         } else {
+          _remainingSeconds = 0;
           _timer.cancel();
           widget.onComplete();
         }
@@ -52,9 +63,19 @@ class _RestTimerWidgetState extends State<RestTimerWidget> with SingleTickerProv
 
   void _adjustTime(int seconds) {
     setState(() {
-      _remainingSeconds = (_remainingSeconds + seconds).clamp(0, 600);
-      // Re-sync animation if needed, but for simplicity we just update the text
-      // Ideally we'd adjust the controller too, but circular progress is visual sugar here
+      // Adjust the end time
+      _endTime = _endTime.add(Duration(seconds: seconds));
+      
+      // Recalculate remaining immediately to prevent UI jump
+      final now = DateTime.now();
+      _remainingSeconds = _endTime.difference(now).inSeconds.clamp(0, 600);
+      
+      // Also clamp the end time if we hit the 0 or 600 bounds
+      if (_remainingSeconds <= 0) {
+         _endTime = now;
+      } else if (_remainingSeconds >= 600) {
+         _endTime = now.add(const Duration(seconds: 600));
+      }
     });
     HapticFeedback.selectionClick();
   }
@@ -74,92 +95,118 @@ class _RestTimerWidgetState extends State<RestTimerWidget> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Hardcoded dark theme colors to match the specific design request
+    const backgroundColor = Color(0xFF1C1C1E);
+    const surfaceColor = Color(0xFF2C2C2E);
+    const primaryColor = Color(0xFF9F5BFF); // Vibrant purple
+    const whiteColor = Colors.white;
+    const greyColor = Color(0xFF3A3A3C);
 
     return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceBackground : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      padding: const EdgeInsets.fromLTRB(24, 32, 24, 40),
+      decoration: const BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'REST TIMER',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-              color: AppTheme.primaryPurple,
+          Text(
+            widget.title?.toUpperCase() ?? 'REST TIMER',
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.0,
+              color: primaryColor,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 40),
           Stack(
             alignment: Alignment.center,
             children: [
               SizedBox(
-                width: 200,
-                height: 200,
+                width: 220,
+                height: 220,
+                child: CircularProgressIndicator(
+                  value: 1, // Full circle for background
+                  strokeWidth: 16,
+                  color: surfaceColor,
+                ),
+              ),
+              SizedBox(
+                width: 220,
+                height: 220,
                 child: CircularProgressIndicator(
                   value: 1 - (_remainingSeconds / widget.duration),
-                  strokeWidth: 12,
-                  backgroundColor: isDark ? Colors.white10 : Colors.grey[200],
-                  valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primaryPurple),
+                  strokeWidth: 16,
+                  color: primaryColor,
+                  strokeCap: StrokeCap.round,
                 ),
               ),
               Text(
                 _formatTime(_remainingSeconds),
-                style: TextStyle(
-                  fontSize: 48,
-                  fontWeight: FontWeight.w900,
-                  color: isDark ? Colors.white : Colors.black87,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                style: const TextStyle(
+                  fontSize: 56,
+                  fontWeight: FontWeight.w800,
+                  color: whiteColor,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                  letterSpacing: -1,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 48),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildControlButton('-15s', () => _adjustTime(-15), isDark),
-              const SizedBox(width: 16),
-              TextButton(
-                onPressed: widget.onSkip,
-                style: TextButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white10 : Colors.grey[200],
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: Text(
-                  'Skip',
-                  style: TextStyle(
-                    color: isDark ? Colors.white : Colors.black87,
-                    fontWeight: FontWeight.bold,
+              _buildOutlineButton('-15s', () => _adjustTime(-15)),
+              const SizedBox(width: 20),
+              Expanded(
+                child: TextButton(
+                  onPressed: widget.onSkip,
+                  style: TextButton.styleFrom(
+                    backgroundColor: greyColor,
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  child: const Text(
+                    'Skip',
+                    style: TextStyle(
+                      color: whiteColor,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
-              _buildControlButton('+30s', () => _adjustTime(30), isDark),
+              const SizedBox(width: 20),
+              _buildOutlineButton('+30s', () => _adjustTime(30)),
             ],
           ),
-          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  Widget _buildControlButton(String label, VoidCallback onTap, bool isDark) {
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: isDark ? Colors.white70 : Colors.black54,
-        side: BorderSide(color: isDark ? Colors.white24 : Colors.grey[300]!),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  Widget _buildOutlineButton(String label, VoidCallback onTap) {
+    return SizedBox(
+      width: 80,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.15), width: 1.5),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.symmetric(vertical: 18),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
-      child: Text(label),
     );
   }
 }

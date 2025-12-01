@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
 
 class AppTheme {
   // ============================================
@@ -113,10 +112,10 @@ class AppTheme {
   // ============================================
   // SHADOW COLORS
   // ============================================
-  static Color shadowPurple = const Color(0xFF8B5CF6).withOpacity(0.4);
-  static Color shadowBlue = const Color(0xFF3B82F6).withOpacity(0.4);
-  static Color shadowGreen = const Color(0xFF10B981).withOpacity(0.4);
-  static Color shadowRed = const Color(0xFFEF4444).withOpacity(0.4);
+  static Color shadowPurple = const Color(0xFF8B5CF6).withValues(alpha: 0.4);
+  static Color shadowBlue = const Color(0xFF3B82F6).withValues(alpha: 0.4);
+  static Color shadowGreen = const Color(0xFF10B981).withValues(alpha: 0.4);
+  static Color shadowRed = const Color(0xFFEF4444).withValues(alpha: 0.4);
 
   // Legacy compatibility
   static const Color deepPurple = primaryPurple;
@@ -183,12 +182,12 @@ class AppTheme {
   // Shadow Styles
   static List<BoxShadow> cardShadow = [
     BoxShadow(
-      color: Colors.black.withOpacity(0.3),
+      color: Colors.black.withValues(alpha: 0.3),
       blurRadius: 20,
       offset: const Offset(0, 10),
     ),
     BoxShadow(
-      color: primaryPurple.withOpacity(0.1),
+      color: primaryPurple.withValues(alpha: 0.1),
       blurRadius: 40,
       offset: const Offset(0, 20),
     ),
@@ -196,7 +195,7 @@ class AppTheme {
 
   static List<BoxShadow> glowShadow(Color color) => [
     BoxShadow(
-      color: color.withOpacity(0.5),
+      color: color.withValues(alpha: 0.5),
       blurRadius: 30,
       spreadRadius: 0,
     ),
@@ -283,15 +282,15 @@ class AppTheme {
     return BoxDecoration(
       borderRadius: borderRadius ?? radiusMedium,
       border: border ?? Border.all(
-        color: Colors.white.withOpacity(0.1),
+        color: Colors.white.withValues(alpha: 0.1),
         width: 1.5,
       ),
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Colors.white.withOpacity(opacity),
-          Colors.white.withOpacity(opacity * 0.5),
+          Colors.white.withValues(alpha: opacity),
+          Colors.white.withValues(alpha: opacity * 0.5),
         ],
       ),
     );
@@ -355,12 +354,10 @@ class AppTheme {
       secondary: primaryBlue,
       tertiary: primaryCyan,
       surface: secondaryBackground,
-      background: primaryBackground,
       error: accentRed,
       onPrimary: textPrimary,
       onSecondary: textPrimary,
       onSurface: textPrimary,
-      onBackground: textPrimary,
       onError: textPrimary,
     ),
     appBarTheme: const AppBarTheme(
@@ -375,7 +372,7 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: textPrimary),
     ),
-    cardTheme: CardThemeData(
+    cardTheme: const CardThemeData(
       color: secondaryBackground,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: cardRadius),
@@ -389,34 +386,34 @@ class AppTheme {
       selectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       unselectedLabelStyle: TextStyle(fontSize: 12),
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: primaryPurple,
       foregroundColor: textPrimary,
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: radiusMedium),
     ),
-    inputDecorationTheme: InputDecorationTheme(
+    inputDecorationTheme: const InputDecorationTheme(
       filled: true,
       fillColor: tertiaryBackground,
       border: OutlineInputBorder(
         borderRadius: radiusSmall,
-        borderSide: const BorderSide(color: borderPrimary),
+        borderSide: BorderSide(color: borderPrimary),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: radiusSmall,
-        borderSide: const BorderSide(color: borderPrimary),
+        borderSide: BorderSide(color: borderPrimary),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: radiusSmall,
-        borderSide: const BorderSide(color: primaryPurple, width: 2),
+        borderSide: BorderSide(color: primaryPurple, width: 2),
       ),
-      labelStyle: const TextStyle(color: textSecondary),
-      hintStyle: const TextStyle(color: textTertiary),
+      labelStyle: TextStyle(color: textSecondary),
+      hintStyle: TextStyle(color: textTertiary),
     ),
-    dialogTheme: DialogThemeData(
+    dialogTheme: const DialogThemeData(
       backgroundColor: secondaryBackground,
       shape: RoundedRectangleBorder(borderRadius: radiusLarge),
-      titleTextStyle: const TextStyle(
+      titleTextStyle: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,
         color: textPrimary,
@@ -428,10 +425,10 @@ class AppTheme {
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
     ),
-    chipTheme: ChipThemeData(
+    chipTheme: const ChipThemeData(
       backgroundColor: tertiaryBackground,
       selectedColor: primaryPurple,
-      labelStyle: const TextStyle(color: textPrimary),
+      labelStyle: TextStyle(color: textPrimary),
       shape: RoundedRectangleBorder(borderRadius: radiusSmall),
     ),
     dividerTheme: const DividerThemeData(
@@ -477,7 +474,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: smallRadius),
+        shape: const RoundedRectangleBorder(borderRadius: smallRadius),
         textStyle: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
@@ -494,7 +491,7 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: primaryPurple,
         side: const BorderSide(color: primaryPurple),
-        shape: RoundedRectangleBorder(borderRadius: smallRadius),
+        shape: const RoundedRectangleBorder(borderRadius: smallRadius),
       ),
     ),
   );
@@ -509,12 +506,10 @@ class AppTheme {
       secondary: primaryBlue,
       tertiary: primaryCyan,
       surface: nightSecondaryBackground,
-      background: nightPrimaryBackground,
       error: accentRed,
       onPrimary: textPrimary,
       onSecondary: textPrimary,
       onSurface: textPrimary,
-      onBackground: textPrimary,
       onError: textPrimary,
     ),
     appBarTheme: const AppBarTheme(
@@ -529,7 +524,7 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: textPrimary),
     ),
-    cardTheme: CardThemeData(
+    cardTheme: const CardThemeData(
       color: nightSecondaryBackground,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: cardRadius),
@@ -543,34 +538,34 @@ class AppTheme {
       selectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       unselectedLabelStyle: TextStyle(fontSize: 12),
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: primaryPurple,
       foregroundColor: textPrimary,
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: radiusMedium),
     ),
-    inputDecorationTheme: InputDecorationTheme(
+    inputDecorationTheme: const InputDecorationTheme(
       filled: true,
       fillColor: nightTertiaryBackground,
       border: OutlineInputBorder(
         borderRadius: radiusSmall,
-        borderSide: const BorderSide(color: borderSecondary),
+        borderSide: BorderSide(color: borderSecondary),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: radiusSmall,
-        borderSide: const BorderSide(color: borderSecondary),
+        borderSide: BorderSide(color: borderSecondary),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: radiusSmall,
-        borderSide: const BorderSide(color: primaryPurple, width: 2),
+        borderSide: BorderSide(color: primaryPurple, width: 2),
       ),
-      labelStyle: const TextStyle(color: textSecondary),
-      hintStyle: const TextStyle(color: textTertiary),
+      labelStyle: TextStyle(color: textSecondary),
+      hintStyle: TextStyle(color: textTertiary),
     ),
-    dialogTheme: DialogThemeData(
+    dialogTheme: const DialogThemeData(
       backgroundColor: nightSecondaryBackground,
       shape: RoundedRectangleBorder(borderRadius: radiusLarge),
-      titleTextStyle: const TextStyle(
+      titleTextStyle: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,
         color: textPrimary,
@@ -582,10 +577,10 @@ class AppTheme {
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
     ),
-    chipTheme: ChipThemeData(
+    chipTheme: const ChipThemeData(
       backgroundColor: nightTertiaryBackground,
       selectedColor: primaryPurple,
-      labelStyle: const TextStyle(color: textPrimary),
+      labelStyle: TextStyle(color: textPrimary),
       shape: RoundedRectangleBorder(borderRadius: radiusSmall),
     ),
     dividerTheme: const DividerThemeData(
@@ -631,7 +626,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: smallRadius),
+        shape: const RoundedRectangleBorder(borderRadius: smallRadius),
         textStyle: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
@@ -648,7 +643,7 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: primaryPurple,
         side: const BorderSide(color: primaryPurple),
-        shape: RoundedRectangleBorder(borderRadius: smallRadius),
+        shape: const RoundedRectangleBorder(borderRadius: smallRadius),
       ),
     ),
   );
@@ -662,7 +657,6 @@ class AppTheme {
       primary: primaryPurple,
       secondary: primaryBlue,
       surface: lightCard,
-      background: lightBackground,
       error: accentRed,
     ),
     appBarTheme: const AppBarTheme(
@@ -677,7 +671,7 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: lightText),
     ),
-    cardTheme: CardThemeData(
+    cardTheme: const CardThemeData(
       color: lightCard,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: cardRadius),
@@ -720,7 +714,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: smallRadius),
+        shape: const RoundedRectangleBorder(borderRadius: smallRadius),
         textStyle: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,

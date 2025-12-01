@@ -8,6 +8,8 @@ import '../models/workout_exercise.dart';
 import '../services/firebase_auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/rest_timer_widget.dart';
+import '../widgets/cupertino_number_picker.dart';
+import '../services/notification_service.dart';
 import '../screens/exercise_progress_screen.dart';
 
 class ExerciseTrackingScreen extends StatefulWidget {
@@ -33,18 +35,16 @@ class ExerciseTrackingScreen extends StatefulWidget {
 }
 
 class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
-  // Controllers
-  final _weightController = TextEditingController();
-  final _repsController = TextEditingController();
+  // Direct state values (replacing controllers)
+  double _selectedWeight = 0.0;
+  int _selectedReps = 0;
   final _notesController = TextEditingController();
 
   // State
   int _currentSet = 1;
-  List<SetData> _completedSets = [];
+  final List<SetData> _completedSets = [];
   AISuggestion? _aiSuggestion;
-  bool _showNotes = false;
-  bool _weightFocused = false;
-  bool _repsFocused = false;
+  final bool _showNotes = false;
   int _restDuration = 90;
   Timer? _workoutTimer;
   int _elapsedSeconds = 0;
@@ -100,40 +100,73 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
       _currentSet = _completedSets.length + 1;
     }
     
-    // Prefill current set
+    // Prefill current set with picker values
     if (_currentSet <= widget.exercise.sets) {
        // Skip weight prefilling for bodyweight exercises
        if (!isBodyweightExercise) {
          if (_aiSuggestion != null) {
-           _weightController.text = _aiSuggestion!.weight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
+           _selectedWeight = _aiSuggestion!.weight;
          } else if (widget.lastWorkout != null && widget.lastWorkout!.sets.length >= _currentSet) {
-           // Try to match set number
-           final lastSet = widget.lastWorkout!.sets[_currentSet - 1];
-           _weightController.text = lastSet.weight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
+           // Use the corresponding set from last workout (1-based index to 0-based)
+           final lastSetIndex = _currentSet - 1;
+           if (lastSetIndex < widget.lastWorkout!.sets.length) {
+             final lastSet = widget.lastWorkout!.sets[lastSetIndex];
+             _selectedWeight = lastSet.weight;
+             _selectedReps = lastSet.reps;
+           } else if (widget.lastWorkout!.sets.isNotEmpty) {
+             // Fallback to last completed set if current set wasn't reached
+             final lastSet = widget.lastWorkout!.sets.last;
+             _selectedWeight = lastSet.weight;
+             _selectedReps = lastSet.reps;
+           }
          } else if (_completedSets.isNotEmpty) {
-           // Copy previous set
-           _weightController.text = _completedSets.last.weight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
+           _selectedWeight = _completedSets.last.weight;
+           _selectedReps = _completedSets.last.reps;
          }
        }
+       // Set default reps if not set
+       if (_selectedReps == 0) _selectedReps = 10;
     }
   }
 
   void _generateAISuggestion() {
     if (widget.lastWorkout != null && widget.lastWorkout!.sets.isNotEmpty) {
-      final lastSet = widget.lastWorkout!.sets.first;
+      // Get the corresponding set from last workout, or the last completed set if we're doing more sets now
+      final lastSetIndex = _currentSet - 1;
+      SetData? lastSet;
+      
+      // Try to find the exact set index
+      if (lastSetIndex < widget.lastWorkout!.sets.length) {
+        lastSet = widget.lastWorkout!.sets[lastSetIndex];
+      }
+      
+      // If exact set not found or invalid (0 reps), fall back to the last valid set
+      if (lastSet == null || lastSet.reps == 0) {
+        if (widget.lastWorkout!.sets.isNotEmpty) {
+           // Find the last set with > 0 reps
+           try {
+             lastSet = widget.lastWorkout!.sets.lastWhere((s) => s.reps > 0);
+           } catch (e) {
+             // No valid sets found
+             lastSet = null;
+           }
+        }
+      }
+      
+      if (lastSet != null) {
       
       // Progressive overload logic
       if (lastSet.reps >= 10) {
         _aiSuggestion = AISuggestion(
           weight: lastSet.weight + 2.5,
           reps: '8-10',
-          reasoning: 'You hit ${lastSet.reps} reps at ${lastSet.weight}kg last time. +2.5kg maintains progressive overload.',
+          reasoning: 'You hit ${lastSet.reps} reps at ${lastSet.weight}kg last time (Set $_currentSet). +2.5kg maintains progressive overload.',
         );
       } else if (lastSet.reps <= 6) {
         _aiSuggestion = AISuggestion(
           weight: lastSet.weight - 2.5,
           reps: '8-10',
-          reasoning: 'You only managed ${lastSet.reps} reps last time. -2.5kg will help you hit the target rep range.',
+          reasoning: 'You only managed ${lastSet.reps} reps last time (Set $_currentSet). -2.5kg will help you hit the target rep range.',
         );
       } else {
         _aiSuggestion = AISuggestion(
@@ -142,23 +175,32 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
           reasoning: 'You\'re in the sweet spot. Try adding 1-2 reps this time.',
         );
       }
+      }
     } else {
-       // Beginner suggestion
+       // Smart Beginner suggestion based on exercise type
+       double startWeight = 20.0;
+       final name = widget.exercise.name.toLowerCase();
+       
+       if (name.contains('dumbbell')) {
+         startWeight = 10.0;
+       } else if (name.contains('barbell') || name.contains('bench') || name.contains('squat') || name.contains('deadlift')) {
+         startWeight = 20.0; // Empty bar
+       } else if (name.contains('cable')) {
+         startWeight = 12.5;
+       } else if (name.contains('machine') || name.contains('press')) {
+         startWeight = 15.0;
+       } else if (name.contains('smith')) {
+         startWeight = 15.0; // Bar usually lighter
+       }
+       
        _aiSuggestion = AISuggestion(
-          weight: 20.0, // Default start
+          weight: startWeight,
           reps: '10-12',
           reasoning: 'Start light to master the form.',
         );
     }
   }
 
-  void _prefillFirstSet() {
-    if (_aiSuggestion != null) {
-      _weightController.text = _aiSuggestion!.weight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
-    } else if (widget.lastWorkout != null && widget.lastWorkout!.sets.isNotEmpty) {
-      _weightController.text = widget.lastWorkout!.sets.first.weight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
-    }
-  }
 
   void _startWorkoutTimer() {
     _workoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -173,20 +215,15 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
   bool _isValidInput() {
     // For bodyweight exercises, only validate reps
     if (isBodyweightExercise) {
-      final reps = int.tryParse(_repsController.text);
-      return reps != null && reps > 0 && reps <= 50;
+      return _selectedReps > 0 && _selectedReps <= 100;
     }
     
     // For weighted exercises, validate both weight and reps
-    final weight = double.tryParse(_weightController.text);
-    final reps = int.tryParse(_repsController.text);
-    return weight != null && weight > 0 && reps != null && reps > 0 && reps <= 50;
+    return _selectedWeight > 0 && _selectedReps > 0 && _selectedReps <= 100;
   }
 
   @override
   void dispose() {
-    _weightController.dispose();
-    _repsController.dispose();
     _notesController.dispose();
     _workoutTimer?.cancel();
     super.dispose();
@@ -195,30 +232,16 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
   // --- Actions ---
 
   void _adjustWeight(double delta) {
-    final current = double.tryParse(_weightController.text) ?? 0;
-    final newValue = (current + delta).clamp(0, 500);
-    _weightController.text = newValue.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
-    setState(() {});
+    setState(() {
+      _selectedWeight = (_selectedWeight + delta).clamp(0, 500);
+    });
     HapticFeedback.lightImpact();
-  }
-
-  void _copyLastSet() {
-    if (widget.lastWorkout != null && widget.lastWorkout!.sets.isNotEmpty) {
-      final lastSet = widget.lastWorkout!.sets.first;
-      _weightController.text = lastSet.weight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
-      _repsController.text = lastSet.reps.toString();
-      setState(() {});
-      HapticFeedback.mediumImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Copied: ${lastSet.weight}kg × ${lastSet.reps} reps')),
-      );
-    }
   }
 
   void _applyAISuggestion() {
     if (_aiSuggestion != null) {
-      _weightController.text = _aiSuggestion!.weight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
       setState(() {
+        _selectedWeight = _aiSuggestion!.weight;
         _aiSuggestion = null; // Dismiss after using
       });
       HapticFeedback.mediumImpact();
@@ -228,8 +251,8 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
   Future<void> _logSet() async {
     if (!_isValidInput()) return;
 
-    final weight = isBodyweightExercise ? 0.0 : double.parse(_weightController.text);
-    final reps = int.parse(_repsController.text);
+    final weight = isBodyweightExercise ? 0.0 : _selectedWeight;
+    final reps = _selectedReps;
 
     final setData = SetData(
       setNumber: _currentSet,
@@ -246,15 +269,18 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
     await _showSetCompletedAnimation();
 
     // Start rest timer
-    _startRestTimer(_restDuration);
+    final isLastSet = _currentSet == widget.exercise.sets;
+    _startRestTimer(
+      _restDuration, 
+      title: isLastSet ? 'NEXT EXERCISE IN' : null,
+    );
 
     // Update state
     setState(() {
       _completedSets.add(setData);
       _currentSet++;
-      // Keep weight, clear reps for next set usually
-      // _weightController.clear(); 
-      _repsController.clear();
+      // Keep weight for next set, reset reps to default
+      _selectedReps = 10;
       _notesController.clear();
     });
 
@@ -262,7 +288,10 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
     widget.onUpdate?.call(_completedSets);
   }
 
-  void _startRestTimer(int duration) {
+  void _startRestTimer(int duration, {String? title}) {
+    // Schedule notification
+    NotificationService().scheduleRestTimerNotification(duration);
+
     showModalBottomSheet(
       context: context,
       isDismissible: false,
@@ -270,11 +299,18 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => RestTimerWidget(
         duration: duration,
+        title: title,
         onComplete: () {
           Navigator.pop(context);
           HapticFeedback.heavyImpact();
+          // Cancel notification if it hasn't fired yet (though it should have)
+          NotificationService().cancelNotification(100);
         },
-        onSkip: () => Navigator.pop(context),
+        onSkip: () {
+          Navigator.pop(context);
+          // Cancel notification if skipped
+          NotificationService().cancelNotification(100);
+        },
       ),
     );
   }
@@ -329,10 +365,10 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFF1E293B),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withOpacity(0.1)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -381,7 +417,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF0F172A),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withOpacity(0.05)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
                     ),
                     child: TextField(
                       controller: notesController,
@@ -464,7 +500,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFF0F172A),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withOpacity(0.05)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           ),
           child: Center(
             child: TextField(
@@ -484,6 +520,105 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
   }
 
 
+
+  void _showExerciseDemo(BuildContext context) {
+    final gifUrl = widget.exercise.effectiveGifUrl;
+    if (gifUrl == null) return;
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.exercise.name,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.white54),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // GIF/Image
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: Image.network(
+                        gifUrl,
+                        fit: BoxFit.cover,
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Center(
+                            child: CircularProgressIndicator(
+                              value: loadingProgress.expectedTotalBytes != null
+                                  ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                                  : null,
+                              color: AppTheme.primaryPurple,
+                            ),
+                          );
+                        },
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: Colors.black26,
+                            child: const Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.broken_image, color: Colors.white24, size: 48),
+                                  SizedBox(height: 8),
+                                  Text('Could not load demo', style: TextStyle(color: Colors.white54)),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   // --- UI Builders ---
 
@@ -509,7 +644,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
               height: 4,
               margin: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300],
+                color: isDark ? Colors.white.withValues(alpha: 0.2) : Colors.grey[300],
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -552,7 +687,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                     icon: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7C3AED).withOpacity(0.2),
+                        color: const Color(0xFF7C3AED).withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.show_chart, size: 20, color: Color(0xFF7C3AED)),
@@ -577,7 +712,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                                   return Container(
                                     decoration: BoxDecoration(
                                       color: Theme.of(context).scaffoldBackgroundColor,
-                                      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
                                     ),
                                     child: const Center(
                                       child: CircularProgressIndicator(color: Color(0xFF7C3AED)),
@@ -589,12 +724,12 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                                   return Container(
                                     decoration: BoxDecoration(
                                       color: Theme.of(context).scaffoldBackgroundColor,
-                                      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
                                     ),
                                     child: Center(
                                       child: Text(
                                         'Error loading history',
-                                        style: TextStyle(color: Colors.white.withOpacity(0.5)),
+                                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
                                       ),
                                     ),
                                   );
@@ -616,7 +751,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                   icon: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[200],
+                      color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey[200],
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.close, size: 20),
@@ -661,7 +796,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryPurple.withOpacity(0.3),
+            color: AppTheme.primaryPurple.withValues(alpha: 0.3),
             blurRadius: 12,
             spreadRadius: 2,
           ),
@@ -680,8 +815,15 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.video_library, color: Colors.white70),
-                onPressed: () {}, // Placeholder
+                icon: Icon(
+                  Icons.video_library,
+                  color: widget.exercise.effectiveGifUrl != null
+                      ? Colors.white
+                      : Colors.white38,
+                ),
+                onPressed: widget.exercise.effectiveGifUrl != null
+                    ? () => _showExerciseDemo(context)
+                    : null,
                 tooltip: 'Watch form video',
               ),
             ],
@@ -702,23 +844,40 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                 children: [
                   // Last Workout Data
                   if (widget.lastWorkout != null && widget.lastWorkout!.sets.isNotEmpty)
-                    Row(
-                      children: [
-                        const Icon(Icons.history, color: Colors.white54, size: 16),
-                        const SizedBox(width: 6),
-                        const Text(
-                          'Last: ',
-                          style: TextStyle(color: Colors.white54, fontSize: 12),
-                        ),
-                        Text(
-                          '${widget.lastWorkout!.sets.first.weight}kg × ${widget.lastWorkout!.sets.first.reps} reps',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                    Builder(
+                      builder: (context) {
+                        // Find corresponding set
+                        final lastSetIndex = _currentSet - 1;
+                        SetData? lastSet;
+                        
+                        if (lastSetIndex < widget.lastWorkout!.sets.length) {
+                          lastSet = widget.lastWorkout!.sets[lastSetIndex];
+                        } else {
+                          // Fallback to last available set
+                          lastSet = widget.lastWorkout!.sets.last;
+                        }
+                        
+                        if (lastSet == null) return const SizedBox.shrink();
+
+                        return Row(
+                          children: [
+                            const Icon(Icons.history, color: Colors.white54, size: 16),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Last (Set ${lastSet.setNumber}): ',
+                              style: const TextStyle(color: Colors.white54, fontSize: 12),
+                            ),
+                            Text(
+                              '${lastSet.weight}kg × ${lastSet.reps} reps',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        );
+                      }
                     ),
                   
                   // AI Recommendation
@@ -777,14 +936,14 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
           // Input fields - conditional based on exercise type
           if (isBodyweightExercise)
             // Bodyweight: Only reps input (full width)
-            _buildInputDisplay('Reps', _repsController)
+            _buildInputDisplay('Reps', isWeight: false)
           else
             // Weighted: Both weight and reps
             Row(
               children: [
-                Expanded(child: _buildInputDisplay('Weight (kg)', _weightController, isWeight: true)),
-                const SizedBox(width: 16),
-                Expanded(child: _buildInputDisplay('Reps', _repsController)),
+                Expanded(child: _buildInputDisplay('Weight (kg)', isWeight: true)),
+                const SizedBox(width: 12),
+                Expanded(child: _buildInputDisplay('Reps', isWeight: false)),
               ],
             ),
           const SizedBox(height: 12),
@@ -803,27 +962,11 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                     _buildQuickButton('+2.5', () => _adjustWeight(2.5)),
                     _buildQuickButton('+5', () => _adjustWeight(5)),
                     _buildQuickButton('-2.5', () => _adjustWeight(-2.5)),
-                    _buildQuickButton('Copy Last', _copyLastSet, isPrimary: true),
                   ],
                 ),
               ],
             ),
-          if (!isBodyweightExercise) const SizedBox(height: 12),
-          Row(
-            children: [
-              const Text('Rest after set:', style: TextStyle(fontSize: 11, color: Colors.white54)),
-              const SizedBox(width: 8),
-              DropdownButton<int>(
-                value: _restDuration,
-                dropdownColor: const Color(0xFF334155),
-                style: const TextStyle(color: Colors.white, fontSize: 12),
-                items: [60, 90, 120, 180, 240].map((seconds) => 
-                  DropdownMenuItem(value: seconds, child: Text('${seconds}s'))
-                ).toList(),
-                onChanged: (value) => setState(() => _restDuration = value!),
-              ),
-            ],
-          ),
+
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -839,7 +982,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
                 children: [
                   Icon(Icons.check_circle, size: 24),
                   SizedBox(width: 8),
-                  Text('LOG SET & REST', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                  Text('LOG SET', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                 ],
               ),
             ),
@@ -849,30 +992,68 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
     );
   }
 
-  Widget _buildInputDisplay(String label, TextEditingController controller, {bool isWeight = false}) {
+  Widget _buildInputDisplay(String label, {required bool isWeight}) {
+    final displayValue = isWeight 
+        ? (_selectedWeight == 0 ? '0' : _selectedWeight.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), ''))
+        : _selectedReps.toString();
+    
     return Column(
       children: [
         Text(label, style: const TextStyle(fontSize: 11, color: Colors.white54)),
         const SizedBox(height: 6),
-        Container(
-          height: 60,
-          decoration: BoxDecoration(
-            color: const Color(0xFF334155),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Center(
-            child: TextField(
-              controller: controller,
-              keyboardType: TextInputType.numberWithOptions(decimal: isWeight),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                hintText: '0',
-                hintStyle: TextStyle(color: Colors.white38),
+        GestureDetector(
+          onTap: () async {
+            HapticFeedback.selectionClick();
+            final result = await showNumberPicker(
+              context: context,
+              title: label,
+              initialValue: isWeight ? _selectedWeight : _selectedReps.toDouble(),
+              minValue: isWeight ? 0 : 1,
+              maxValue: isWeight ? 500 : 100,
+              step: isWeight ? 0.5 : 1,
+              suffix: isWeight ? 'kg' : 'reps',
+            );
+            
+            if (result != null) {
+              setState(() {
+                if (isWeight) {
+                  _selectedWeight = result;
+                } else {
+                  _selectedReps = result.toInt();
+                }
+              });
+            }
+          },
+          child: Container(
+            height: 60,
+            decoration: BoxDecoration(
+              color: const Color(0xFF334155),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.1),
+                width: 1,
               ),
-              onChanged: (_) => setState(() {}), // Trigger rebuild to validate input
+            ),
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    displayValue,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.unfold_more,
+                    color: Colors.white38,
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -897,7 +1078,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF334155).withOpacity(0.5),
+        color: const Color(0xFF334155).withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFF4B5563), width: 1),
       ),
@@ -926,7 +1107,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
         padding: const EdgeInsets.all(16),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withOpacity(0.1),
+          color: const Color(0xFF10B981).withValues(alpha: 0.1),
           border: Border.all(color: const Color(0xFF10B981), width: 1),
           borderRadius: BorderRadius.circular(12),
         ),
@@ -964,7 +1145,7 @@ class _ExerciseTrackingScreenState extends State<ExerciseTrackingScreen> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 10,
             offset: const Offset(0, -5),
           ),

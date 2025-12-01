@@ -34,7 +34,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: Column(
         children: [
@@ -73,7 +73,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
         height: 4,
         margin: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.3),
+          color: Colors.white.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -101,7 +101,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                   widget.exerciseName,
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                   ),
                 ),
               ],
@@ -111,7 +111,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.close, color: Colors.white, size: 20),
@@ -128,16 +128,16 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.insights, size: 64, color: Colors.white.withOpacity(0.2)),
+          Icon(Icons.insights, size: 64, color: Colors.white.withValues(alpha: 0.2)),
           const SizedBox(height: 16),
           Text(
             'No data yet',
-            style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 16),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 16),
           ),
           const SizedBox(height: 8),
           Text(
             'Complete workouts to see your progress',
-            style: TextStyle(color: Colors.white.withOpacity(0.3), fontSize: 14),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 14),
           ),
         ],
       ),
@@ -160,7 +160,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF7C3AED).withOpacity(0.4),
+            color: const Color(0xFF7C3AED).withValues(alpha: 0.4),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -178,7 +178,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha: 0.8),
                   letterSpacing: 1,
                 ),
               ),
@@ -217,7 +217,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                 ),
                 TextSpan(
                   text: ' (${DateFormat('MMM d, y').format(pr.date)})',
-                  style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.7)),
+                  style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.7)),
                 ),
               ],
             ),
@@ -226,9 +226,9 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(0.2),
+              color: Colors.orange.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.orange.withOpacity(0.5)),
+              border: Border.all(color: Colors.orange.withValues(alpha: 0.5)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -320,7 +320,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                 ? Center(
                     child: Text(
                       'No data for this period',
-                      style: TextStyle(color: Colors.white.withOpacity(0.5)),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
                     ),
                   )
                 : LineChart(
@@ -333,7 +333,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                         horizontalInterval: 10,
                         getDrawingHorizontalLine: (value) {
                           return FlLine(
-                            color: Colors.white.withOpacity(0.1),
+                            color: Colors.white.withValues(alpha: 0.1),
                             strokeWidth: 1,
                           );
                         },
@@ -348,7 +348,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                               if (value == minY || value == maxY) return const SizedBox(); // Hide edge labels
                               return Text(
                                 '${value.toInt()}kg',
-                                style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10),
+                                style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10),
                               );
                             },
                           ),
@@ -365,7 +365,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                                   padding: const EdgeInsets.only(top: 8),
                                   child: Text(
                                     DateFormat('MMM d').format(date),
-                                    style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10),
+                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10),
                                   ),
                                 );
                               }
@@ -401,8 +401,8 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
                             show: true,
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFF7C3AED).withOpacity(0.3),
-                                const Color(0xFF7C3AED).withOpacity(0.0),
+                                const Color(0xFF7C3AED).withValues(alpha: 0.3),
+                                const Color(0xFF7C3AED).withValues(alpha: 0.0),
                               ],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
@@ -453,7 +453,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
           color: isSelected ? const Color(0xFF7C3AED) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? const Color(0xFF7C3AED) : Colors.white.withOpacity(0.3),
+            color: isSelected ? const Color(0xFF7C3AED) : Colors.white.withValues(alpha: 0.3),
           ),
         ),
         child: Text(
@@ -461,7 +461,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
-            color: isSelected ? Colors.white : Colors.white.withOpacity(0.6),
+            color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.6),
           ),
         ),
       ),
@@ -478,7 +478,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(label, style: TextStyle(fontSize: 12, color: Colors.white.withOpacity(0.7))),
+        Text(label, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
       ],
     );
   }
@@ -555,7 +555,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B).withOpacity(0.5),
+          color: const Color(0xFF1E293B).withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFF334155)),
         ),
@@ -565,7 +565,7 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.2),
+                color: iconColor.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(icon, color: iconColor, size: 16),
@@ -600,21 +600,21 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF3B82F6).withOpacity(0.1),
-            const Color(0xFF8B5CF6).withOpacity(0.1),
+            const Color(0xFF3B82F6).withValues(alpha: 0.1),
+            const Color(0xFF8B5CF6).withValues(alpha: 0.1),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.3)),
+        border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(Icons.lightbulb, color: Color(0xFF3B82F6), size: 20),
-              const SizedBox(width: 8),
-              const Text(
+              Icon(Icons.lightbulb, color: Color(0xFF3B82F6), size: 20),
+              SizedBox(width: 8),
+              Text(
                 'INSIGHTS',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: Colors.white),
               ),
@@ -648,21 +648,21 @@ class _ExerciseProgressScreenState extends State<ExerciseProgressScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF10B981).withOpacity(0.1),
-            const Color(0xFF059669).withOpacity(0.1),
+            const Color(0xFF10B981).withValues(alpha: 0.1),
+            const Color(0xFF059669).withValues(alpha: 0.1),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF10B981).withOpacity(0.3)),
+        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(Icons.flag, color: Color(0xFF10B981), size: 20),
-              const SizedBox(width: 8),
-              const Text(
+              Icon(Icons.flag, color: Color(0xFF10B981), size: 20),
+              SizedBox(width: 8),
+              Text(
                 'RECOMMENDATIONS',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5, color: Colors.white),
               ),

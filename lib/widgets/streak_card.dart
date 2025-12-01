@@ -27,22 +27,22 @@ class StreakCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  Colors.white.withOpacity(0.1),
-                  Colors.white.withOpacity(0.05),
+                  Colors.white.withValues(alpha: 0.1),
+                  Colors.white.withValues(alpha: 0.05),
                 ]
               : [
-                  AppTheme.energeticCoral.withOpacity(0.1),
-                  AppTheme.warmAmber.withOpacity(0.05),
+                  AppTheme.energeticCoral.withValues(alpha: 0.1),
+                  AppTheme.warmAmber.withValues(alpha: 0.05),
                 ],
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.2) : AppTheme.energeticCoral.withOpacity(0.3),
+          color: isDark ? Colors.white.withValues(alpha: 0.2) : AppTheme.energeticCoral.withValues(alpha: 0.3),
           width: 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.energeticCoral.withOpacity(0.2),
+            color: AppTheme.energeticCoral.withValues(alpha: 0.2),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -129,10 +129,10 @@ class StreakCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: color.withOpacity(0.3),
+          color: color.withValues(alpha: 0.3),
           width: 1.5,
         ),
       ),
@@ -197,8 +197,8 @@ class StreakCard extends StatelessWidget {
                 color: hasWorkout
                     ? AppTheme.energeticCoral
                     : (isDark
-                        ? Colors.white.withOpacity(0.05)
-                        : Colors.black.withOpacity(0.05)),
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.05)),
                 borderRadius: BorderRadius.circular(4),
               ),
             ).animate(delay: (index * 10).ms).fadeIn().scale(begin: const Offset(0.5, 0.5));

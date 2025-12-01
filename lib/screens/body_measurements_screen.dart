@@ -53,7 +53,7 @@ class _BodyMeasurementsScreenState extends State<BodyMeasurementsScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.add_rounded, color: AppTheme.deepPurple),
+            icon: const Icon(Icons.add_rounded, color: AppTheme.deepPurple),
             onPressed: () => _showAddMeasurementDialog(context),
           ),
         ],
@@ -113,7 +113,7 @@ class _BodyMeasurementsScreenState extends State<BodyMeasurementsScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: AppTheme.purpleGradient,
               shape: BoxShape.circle,
             ),
@@ -234,7 +234,7 @@ class _BodyMeasurementsScreenState extends State<BodyMeasurementsScreen> {
         ),
         child: Center(
           child: Text(
-            'No data for ${_selectedMetric}',
+            'No data for $_selectedMetric',
             style: TextStyle(
               color: isDark ? AppTheme.textSecondary : AppTheme.lightTextSecondary,
             ),

@@ -6,6 +6,7 @@ import 'firestore_service.dart';
 import '../models/tracking_models.dart';
 import '../models/muscle_summary.dart';
 import '../models/workout_exercise.dart';
+import 'progression_service.dart';
 
 
 
@@ -17,6 +18,21 @@ class WorkoutExistsException implements Exception {
 class WorkoutService {
   final GroqService _groqService = GroqService();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final ProgressionService _progressionService = ProgressionService();
+
+  // Scientific recovery times in hours
+  static const Map<String, int> recoveryTimes = {
+    'Legs': 72,
+    'Glutes': 72,
+    'Chest': 72,
+    'Back': 72,
+    'Shoulders': 48,
+    'Triceps': 48,
+    'Biceps': 48,
+    'Abs': 24,
+    'Calves': 24,
+    'Forearms': 24,
+  };
 
   // Muscle group normalization map
   static const Map<String, String> _muscleMap = {
@@ -44,6 +60,19 @@ class WorkoutService {
     'Abs': {'medium': 300, 'high': 800},
     'Calves': {'medium': 400, 'high': 1000},
     'Glutes': {'medium': 1000, 'high': 2500},
+  };
+
+  // Minimum volume thresholds to trigger recovery status
+  static const Map<String, int> _minRecoveryVolume = {
+    'Chest': 300,
+    'Back': 300,
+    'Legs': 500,
+    'Shoulders': 200,
+    'Biceps': 100,
+    'Triceps': 100,
+    'Abs': 100,
+    'Calves': 100,
+    'Glutes': 300,
   };
 
   static const List<String> _majorMuscleGroups = [
@@ -77,7 +106,43 @@ class WorkoutService {
     }
   }
 
+  /// Get exercises filtered by muscle group
+  Future<List<WorkoutExercise>> getExercisesByMuscleGroup(String userId, String muscleGroup) async {
+    await _fetchAndCacheExercises(userId);
+    
+    final normalizedTarget = _muscleMap[muscleGroup] ?? muscleGroup;
+    
+    return _allExercises.where((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      final mg = data['muscleGroup'] as String?;
+      if (mg == null) return false;
+      
+      final normalizedMg = _muscleMap[mg] ?? mg;
+      return normalizedMg == normalizedTarget;
+    }).map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      
+      // Helper to safely convert to List<String>
+      List<String> toStringList(dynamic value) {
+        if (value == null) return [];
+        if (value is List) return value.cast<String>();
+        if (value is String) return [value];
+        return [];
+      }
 
+      return WorkoutExercise(
+        name: data['name'] as String,
+        muscleGroup: data['muscleGroup'] as String,
+        subGroup: data['subGroup'] as String? ?? '',
+        equipment: toStringList(data['equipment']),
+        movementType: data['movementType'] as String? ?? '',
+        difficulty: data['difficulty'] as String? ?? '',
+        secondaryMuscleGroups: toStringList(data['secondaryMuscleGroups']),
+        sets: 3, // Default
+        reps: '8-12', // Default
+      );
+    }).toList();
+  }
 
 
   /// Analyze muscle recovery status
@@ -118,6 +183,9 @@ class WorkoutService {
         final workoutMidnight = DateTime(workoutDate.year, workoutDate.month, workoutDate.day);
         final daysAgo = todayMidnight.difference(workoutMidnight).inDays;
 
+        // Aggregate volume per muscle for this workout
+        final Map<String, double> workoutVolumes = {};
+
         for (final exercise in exercises) {
           final muscleGroup = exercise['muscleGroup'] as String?;
           if (muscleGroup == null) continue;
@@ -129,24 +197,32 @@ class WorkoutService {
           final weight = (exercise['weight'] as List<dynamic>?)?.map((e) => (e as num)).toList() ?? [];
 
           // Calculate volume
-          double totalVolume = 0;
+          double exerciseVolume = 0;
           for (int i = 0; i < repsPerSet.length; i++) {
             final reps = repsPerSet[i];
             final w = i < weight.length ? weight[i].toDouble() : 0.0;
-            totalVolume += reps * w;
+            exerciseVolume += reps * w;
           }
 
-          final existing = muscleData[normalizedGroup]!;
-
-          // Update last trained if more recent
-          if (daysAgo < existing['daysAgo']) {
-            existing['lastTrained'] = date;
-            existing['daysAgo'] = daysAgo;
-          }
-
-          // Accumulate volume
-          existing['totalVolume'] = (existing['totalVolume'] as double) + totalVolume;
+          workoutVolumes[normalizedGroup] = (workoutVolumes[normalizedGroup] ?? 0) + exerciseVolume;
         }
+
+        // Update muscle data based on aggregated volume
+        workoutVolumes.forEach((muscle, volume) {
+          final existing = muscleData[muscle]!;
+
+          // Always accumulate total volume (for intensity calculation)
+          existing['totalVolume'] = (existing['totalVolume'] as double) + volume;
+
+          // Only mark as "trained" (for recovery) if volume exceeds threshold
+          final threshold = _minRecoveryVolume[muscle] ?? 150;
+          if (volume >= threshold) {
+            if (daysAgo < existing['daysAgo']) {
+              existing['lastTrained'] = date;
+              existing['daysAgo'] = daysAgo;
+            }
+          }
+        });
       }
 
       // Generate summary with intensity
@@ -248,6 +324,38 @@ class WorkoutService {
         print('DEBUG: Found ${exerciseList.length} exercises for ${muscleGroups.join(', ')}: $exerciseList');
       }
 
+      // Calculate Progression Targets for Main Lifts
+      final List<ProgressionTarget> progressionTargets = [];
+      
+      for (final muscle in muscleGroups) {
+        final mainLift = _progressionService.getMainLiftForMuscle(muscle);
+        if (mainLift != null) {
+          // Check if this main lift is available in the exercise list
+          // (Simple check to ensure we don't suggest something the user doesn't have access to)
+          final hasExercise = exerciseList.any((e) => e.toLowerCase() == mainLift.toLowerCase());
+          
+          if (hasExercise) {
+            final history = await getExerciseHistory(userId, mainLift);
+            final target = _progressionService.calculateProgression(mainLift, history);
+            if (target != null) {
+              progressionTargets.add(target);
+            }
+          }
+        }
+      }
+
+      String progressionContext = '';
+      if (progressionTargets.isNotEmpty) {
+        progressionContext = '''
+## MANDATORY PROGRESSION TARGETS:
+The following exercises MUST be included in the workout with the EXACT specified weight and reps. These are scientifically calculated for progressive overload.
+${progressionTargets.map((t) => '- ${t.exerciseName}: ${t.targetSets} sets of ${t.targetReps} reps @ ${t.targetWeight}kg. (Reason: ${t.reasoning})').join('\n')}
+
+IMPORTANT: You must prioritize these exercises first in the workout order.
+''';
+        print('DEBUG: Calculated ${progressionTargets.length} progression targets');
+      }
+
       // Build prompt
       final prompt = '''
 You are a virtual fitness coach.
@@ -260,9 +368,12 @@ Suggest a personalized workout plan for TODAY focused ONLY on the muscle group(s
 The workout must last for AT LEAST $duration minutes in total and the suggestions of the workouts should only be from this list:
 ${exerciseList.join(', ')}
 
+$progressionContext
+
 ---
 
 ## Rules:
+- **WARMUP IS CRITICAL**: You MUST start the workout with 1-2 specific dynamic warmup exercises for the selected muscle groups (e.g., 'Shoulder Rotations' for Shoulders, 'Bodyweight Squats' for Legs, 'Cat-Cow' for Back). Set "isWarmup": true for these.
 - Do not repeat the same muscle group as the most recent workout if it is NOT one of the selected muscle groups.
 - Suggest realistic sets & reps based on user's logged history (progressive overload, realistic progression).
 - Always enrich exercises with metadata.
@@ -274,6 +385,7 @@ ${exerciseList.join(', ')}
   - ~90–120 min → more exercises, higher volume, accessory/isolation included.
 - If the plan is too short, increase sets/exercises.
 - If the plan is too long, reduce sets/exercises.
+- For heavy compound lifts (Squat, Bench, Deadlift, Overhead Press), add a note: "Perform 1-2 light warmup sets before working sets."
 
 Output Format:
 Return ONLY valid JSON, an array of exercises.
@@ -288,7 +400,8 @@ Each exercise must have the following fields:
   "secondaryMuscleGroups": string[],
   "sets": number,
   "reps": string,
-  "notes": string (optional)
+  "notes": string (optional),
+  "isWarmup": boolean (true for the specific warmup exercises at the start)
 }
 
 No text outside JSON.
@@ -454,15 +567,17 @@ No text outside JSON.
             final reps = repsList[i];
             final weight = i < weightList.length ? weightList[i] : 0.0;
             
-            sets.add(SetData(
-              setNumber: i + 1,
-              weight: weight,
-              reps: reps,
-              timestamp: date,
-              isPR: false, // We'd need to calculate this relative to history, skipping for now
-            ));
-            
-            totalVolume += reps * weight;
+            if (reps > 0) {
+              sets.add(SetData(
+                setNumber: i + 1,
+                weight: weight,
+                reps: reps,
+                timestamp: date,
+                isPR: false, // We'd need to calculate this relative to history, skipping for now
+              ));
+              
+              totalVolume += reps * weight;
+            }
           }
 
           if (sets.isNotEmpty) {

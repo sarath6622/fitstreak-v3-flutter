@@ -237,7 +237,7 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -279,7 +279,7 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryPurple.withOpacity(0.15),
+                            color: AppTheme.primaryPurple.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -339,12 +339,12 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
           ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: AppTheme.primaryPurple.withOpacity(0.5),
+            color: AppTheme.primaryPurple.withValues(alpha: 0.5),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: AppTheme.primaryPurple.withOpacity(0.2),
+              color: AppTheme.primaryPurple.withValues(alpha: 0.2),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -525,12 +525,12 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: isSpecial 
-                ? AppTheme.primaryPurple.withOpacity(0.1) 
-                : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey[200]),
+                ? AppTheme.primaryPurple.withValues(alpha: 0.1) 
+                : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[200]),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSpecial 
-                  ? AppTheme.primaryPurple.withOpacity(0.3) 
+                  ? AppTheme.primaryPurple.withValues(alpha: 0.3) 
                   : Colors.transparent,
             ),
           ),
@@ -562,7 +562,7 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
             : (isCompleted ? Colors.white : Colors.transparent),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[300]!,
+          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[300]!,
         ),
       ),
       child: Row(
@@ -640,7 +640,7 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -684,7 +684,7 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
           TextButton(
             onPressed: _skipRest,
             style: TextButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.1),
+              backgroundColor: Colors.white.withValues(alpha: 0.1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -711,7 +711,7 @@ class _SmartExerciseDrawerState extends State<SmartExerciseDrawer> with SingleTi
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         border: Border(
           top: BorderSide(
-            color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[200]!,
+            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[200]!,
           ),
         ),
       ),

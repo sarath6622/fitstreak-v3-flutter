@@ -17,7 +17,7 @@ class WorkoutLoggingDrawer extends StatefulWidget {
   final VoidCallback? onFinishExercise;
 
   const WorkoutLoggingDrawer({
-    Key? key,
+    super.key,
     required this.exerciseName,
     required this.exerciseIndex,
     required this.totalSets,
@@ -30,7 +30,7 @@ class WorkoutLoggingDrawer extends StatefulWidget {
     required this.onSetUpdate,
     required this.onClose,
     this.onFinishExercise,
-  }) : super(key: key);
+  });
 
   @override
   State<WorkoutLoggingDrawer> createState() => _WorkoutLoggingDrawerState();
@@ -60,7 +60,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
       builder: (context, scrollController) {
         return Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
@@ -70,7 +70,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
             ),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             border: Border.all(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               width: 1,
             ),
           ),
@@ -119,7 +119,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
       width: 40,
       height: 4,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.3),
+        color: Colors.white.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(2),
       ),
     );
@@ -163,7 +163,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Icon(
+                    const Icon(
                       Icons.fitness_center,
                       size: 16,
                       color: AppTheme.textSecondary,
@@ -171,7 +171,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                     const SizedBox(width: 4),
                     Text(
                       widget.equipment,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textSecondary,
@@ -186,7 +186,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
             onPressed: widget.onClose,
             icon: const Icon(Icons.close, color: Colors.white, size: 28),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.1),
+              backgroundColor: Colors.white.withValues(alpha: 0.1),
               padding: const EdgeInsets.all(12),
             ),
           ),
@@ -202,13 +202,13 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppTheme.vibrantBlue.withOpacity(0.15),
-            AppTheme.deepPurple.withOpacity(0.15),
+            AppTheme.vibrantBlue.withValues(alpha: 0.15),
+            AppTheme.deepPurple.withValues(alpha: 0.15),
           ],
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppTheme.vibrantBlue.withOpacity(0.3),
+          color: AppTheme.vibrantBlue.withValues(alpha: 0.3),
           width: 1.5,
         ),
       ),
@@ -217,7 +217,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: AppTheme.primaryGradient,
               shape: BoxShape.circle,
             ),
@@ -251,7 +251,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: completedCount / widget.totalSets,
-                    backgroundColor: Colors.white.withOpacity(0.1),
+                    backgroundColor: Colors.white.withValues(alpha: 0.1),
                     valueColor: AlwaysStoppedAnimation<Color>(
                       progressPercent < 30
                           ? Colors.grey.shade400
@@ -267,7 +267,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                   completedCount == widget.totalSets
                       ? 'All sets done! 🔥'
                       : 'Keep pushing!',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textSecondary,
@@ -301,13 +301,13 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white.withOpacity(0.12),
-            Colors.white.withOpacity(0.06),
+            Colors.white.withValues(alpha: 0.12),
+            Colors.white.withValues(alpha: 0.06),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.white.withValues(alpha: 0.2),
           width: 1.5,
         ),
       ),
@@ -316,13 +316,13 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
         children: [
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.history_rounded,
                 size: 20,
                 color: AppTheme.vibrantBlue,
               ),
               const SizedBox(width: 8),
-              Text(
+              const Text(
                 'LAST WORKOUT',
                 style: TextStyle(
                   fontSize: 12,
@@ -334,7 +334,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
               const Spacer(),
               Text(
                 lastDate,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textTertiary,
@@ -363,16 +363,16 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
               (i) => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.15),
+                    color: Colors.white.withValues(alpha: 0.15),
                     width: 1,
                   ),
                 ),
                 child: Text(
                   'Set ${i + 1}: ${lastWeights[i].toStringAsFixed(1)}kg × ${lastReps?[i] ?? 0}',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textSecondary,
@@ -391,7 +391,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                 if (lastWeights != null && lastReps != null) {
                   setState(() {
                     for (int i = 0; i < widget.totalSets; i++) {
-                      if (i < lastWeights.length) {
+                      if (i < lastWeights.length && i < lastReps.length) {
                         widget.onSetUpdate(i, lastWeights[i], lastReps[i], false);
                       }
                     }
@@ -411,7 +411,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                   side: BorderSide(
-                    color: AppTheme.vibrantBlue.withOpacity(0.5),
+                    color: AppTheme.vibrantBlue.withValues(alpha: 0.5),
                     width: 1.5,
                   ),
                 ),
@@ -438,13 +438,13 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppTheme.warmAmber.withOpacity(0.2),
-            AppTheme.warmAmber.withOpacity(0.1),
+            AppTheme.warmAmber.withValues(alpha: 0.2),
+            AppTheme.warmAmber.withValues(alpha: 0.1),
           ],
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppTheme.warmAmber.withOpacity(0.4),
+          color: AppTheme.warmAmber.withValues(alpha: 0.4),
           width: 1.5,
         ),
       ),
@@ -466,14 +466,14 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                const Row(
                   children: [
                     Icon(
                       Icons.auto_awesome,
                       size: 18,
                       color: AppTheme.warmAmber,
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Text(
                       'PROGRESSIVE OVERLOAD',
                       style: TextStyle(
@@ -495,7 +495,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Tap to apply this recommendation to all sets',
                   style: TextStyle(
                     fontSize: 13,
@@ -531,15 +531,15 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                   ? AppTheme.primaryGradient
                   : LinearGradient(
                       colors: [
-                        Colors.white.withOpacity(0.1),
-                        Colors.white.withOpacity(0.05),
+                        Colors.white.withValues(alpha: 0.1),
+                        Colors.white.withValues(alpha: 0.05),
                       ],
                     ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _sameWeightMode
-                    ? AppTheme.vibrantBlue.withOpacity(0.5)
-                    : Colors.white.withOpacity(0.15),
+                    ? AppTheme.vibrantBlue.withValues(alpha: 0.5)
+                    : Colors.white.withValues(alpha: 0.15),
                 width: 1.5,
               ),
             ),
@@ -568,7 +568,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                         _sameWeightMode
                             ? 'Weight will auto-copy to next sets'
                             : 'Tap to enable auto-copy weight',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textSecondary,
@@ -578,7 +578,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                   ),
                 ),
                 if (_sameWeightMode)
-                  Icon(
+                  const Icon(
                     Icons.check_circle,
                     size: 24,
                     color: AppTheme.softMint,
@@ -591,58 +591,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
     );
   }
 
-  Widget _buildQuickActionButton({
-    required String label,
-    required IconData icon,
-    required VoidCallback onTap,
-    bool isActive = false,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            gradient: isActive
-                ? AppTheme.primaryGradient
-                : LinearGradient(
-                    colors: [
-                      Colors.white.withOpacity(0.1),
-                      Colors.white.withOpacity(0.05),
-                    ],
-                  ),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isActive
-                  ? AppTheme.vibrantBlue.withOpacity(0.5)
-                  : Colors.white.withOpacity(0.15),
-              width: 1.5,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 16, color: Colors.white),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildSetCard(int setIndex) {
     final isCompleted = widget.completedSets[setIndex];
@@ -657,30 +606,30 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
         gradient: isCompleted
             ? LinearGradient(
                 colors: [
-                  AppTheme.softMint.withOpacity(0.2),
-                  AppTheme.softMint.withOpacity(0.1),
+                  AppTheme.softMint.withValues(alpha: 0.2),
+                  AppTheme.softMint.withValues(alpha: 0.1),
                 ],
               )
             : isActive
                 ? LinearGradient(
                     colors: [
-                      AppTheme.vibrantBlue.withOpacity(0.15),
-                      AppTheme.deepPurple.withOpacity(0.15),
+                      AppTheme.vibrantBlue.withValues(alpha: 0.15),
+                      AppTheme.deepPurple.withValues(alpha: 0.15),
                     ],
                   )
                 : LinearGradient(
                     colors: [
-                      Colors.white.withOpacity(0.08),
-                      Colors.white.withOpacity(0.04),
+                      Colors.white.withValues(alpha: 0.08),
+                      Colors.white.withValues(alpha: 0.04),
                     ],
                   ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isCompleted
-              ? AppTheme.softMint.withOpacity(0.5)
+              ? AppTheme.softMint.withValues(alpha: 0.5)
               : isActive
-                  ? AppTheme.vibrantBlue.withOpacity(0.5)
-                  : Colors.white.withOpacity(0.15),
+                  ? AppTheme.vibrantBlue.withValues(alpha: 0.5)
+                  : Colors.white.withValues(alpha: 0.15),
           width: isCompleted || isActive ? 2 : 1,
         ),
       ),
@@ -700,8 +649,8 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                           ? AppTheme.primaryGradient
                           : LinearGradient(
                               colors: [
-                                Colors.white.withOpacity(0.12),
-                                Colors.white.withOpacity(0.08),
+                                Colors.white.withValues(alpha: 0.12),
+                                Colors.white.withValues(alpha: 0.08),
                               ],
                             ),
                   shape: BoxShape.circle,
@@ -709,7 +658,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                       ? [
                           BoxShadow(
                             color: (isCompleted ? AppTheme.softMint : AppTheme.vibrantBlue)
-                                .withOpacity(0.3),
+                                .withValues(alpha: 0.3),
                             blurRadius: 12,
                             spreadRadius: 2,
                           ),
@@ -745,7 +694,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                       ),
                     ),
                     if (isCompleted)
-                      Text(
+                      const Text(
                         'Completed',
                         style: TextStyle(
                           fontSize: 12,
@@ -754,7 +703,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                         ),
                       )
                     else if (isActive)
-                      Text(
+                      const Text(
                         'Active',
                         style: TextStyle(
                           fontSize: 12,
@@ -852,7 +801,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                 },
                 icon: const Icon(Icons.content_copy, size: 16),
                 label: Text(
-                  'Same as Set ${setIndex}',
+                  'Same as Set $setIndex',
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
                 style: TextButton.styleFrom(
@@ -877,7 +826,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
             color: AppTheme.textSecondary,
@@ -895,13 +844,13 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.white.withOpacity(0.12),
-                    Colors.white.withOpacity(0.08),
+                    Colors.white.withValues(alpha: 0.12),
+                    Colors.white.withValues(alpha: 0.08),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   width: 1.5,
                 ),
               ),
@@ -938,8 +887,8 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
       buttonText = 'Skip Exercise';
       buttonGradient = LinearGradient(
         colors: [
-          Colors.white.withOpacity(0.15),
-          Colors.white.withOpacity(0.1),
+          Colors.white.withValues(alpha: 0.15),
+          Colors.white.withValues(alpha: 0.1),
         ],
       );
       shadowColor = Colors.transparent;
@@ -961,7 +910,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
           end: Alignment.topCenter,
           colors: [
             AppTheme.darkBgStart,
-            AppTheme.darkBgStart.withOpacity(0.0),
+            AppTheme.darkBgStart.withValues(alpha: 0.0),
           ],
         ),
       ),
@@ -982,7 +931,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withOpacity(0.3), width: 1.5),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.3), width: 1.5),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1011,7 +960,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: completedCount == 0
-                        ? BorderSide(color: Colors.white.withOpacity(0.3), width: 1.5)
+                        ? BorderSide(color: Colors.white.withValues(alpha: 0.3), width: 1.5)
                         : BorderSide.none,
                   ),
                 ),
@@ -1022,7 +971,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
                     boxShadow: shadowColor != Colors.transparent
                         ? [
                             BoxShadow(
-                              color: shadowColor.withOpacity(0.4),
+                              color: shadowColor.withValues(alpha: 0.4),
                               blurRadius: 16,
                               offset: const Offset(0, 4),
                             ),
@@ -1090,17 +1039,17 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
             hintStyle: TextStyle(
               fontSize: 48,
               fontWeight: FontWeight.w900,
-              color: Colors.white.withOpacity(0.3),
+              color: Colors.white.withValues(alpha: 0.3),
             ),
             filled: true,
-            fillColor: Colors.white.withOpacity(0.08),
+            fillColor: Colors.white.withValues(alpha: 0.08),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withOpacity(0.2)),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withOpacity(0.2), width: 1.5),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.2), width: 1.5),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
@@ -1117,7 +1066,7 @@ class _WorkoutLoggingDrawerState extends State<WorkoutLoggingDrawer> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(
+            child: const Text(
               'Cancel',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
             ),

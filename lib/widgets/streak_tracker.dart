@@ -66,7 +66,6 @@ class _StreakTrackerState extends State<StreakTracker> {
     }
 
     final progress = _streakData.workoutsThisWeek / _weeklyFrequency;
-    final progressPercent = (progress * 100).clamp(0, 100);
 
     return Column(
       children: [

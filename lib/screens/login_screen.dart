@@ -165,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF4A90E2).withOpacity(0.3),
+                                color: const Color(0xFF4A90E2).withValues(alpha: 0.3),
                                 blurRadius: 20,
                                 offset: const Offset(0, 10),
                               ),
@@ -483,7 +483,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             ? []
             : [
                 BoxShadow(
-                  color: backgroundColor.withOpacity(0.1),
+                  color: backgroundColor.withValues(alpha: 0.1),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -536,7 +536,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           border: Border.all(color: const Color(0xFFE0E0E0)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),

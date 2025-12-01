@@ -1,4 +1,3 @@
-import '../models/workout_exercise.dart';
 
 /// Service for calculating calories burned during workouts
 /// Uses MET (Metabolic Equivalent of Task) values for different exercise types
@@ -21,7 +20,7 @@ class CalorieService {
     // Estimate duration based on sets and reps
     // Assumption: Each rep takes ~3-4 seconds, plus rest time between sets
     final repDurationMinutes = (reps * 3.5) / 60; // Convert seconds to minutes
-    final restTimeMinutes = 1.5; // Average rest between sets
+    const restTimeMinutes = 1.5; // Average rest between sets
     final totalDurationMinutes = (repDurationMinutes + restTimeMinutes) * sets;
     final durationHours = totalDurationMinutes / 60;
     

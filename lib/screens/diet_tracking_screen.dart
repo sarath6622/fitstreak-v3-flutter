@@ -4,7 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../providers/nutrition_provider.dart';
 import '../providers/user_profile_provider.dart';
 import '../models/food_item.dart';
-import '../theme/app_theme.dart';
+import '../services/barcode_service.dart';
+import 'barcode_scanner_screen.dart';
 
 class DietTrackingScreen extends StatefulWidget {
   const DietTrackingScreen({super.key});
@@ -208,7 +209,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF7C3AED).withOpacity(0.15),
+            color: const Color(0xFF7C3AED).withValues(alpha: 0.15),
             blurRadius: 30,
             offset: const Offset(0, 10),
           ),
@@ -304,12 +305,12 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
             ),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: const Color(0xFF2196F3).withOpacity(0.3),
+              color: const Color(0xFF2196F3).withValues(alpha: 0.3),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2196F3).withOpacity(0.1),
+                color: const Color(0xFF2196F3).withValues(alpha: 0.1),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -323,7 +324,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2196F3).withOpacity(0.1),
+                      color: const Color(0xFF2196F3).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(Icons.smart_toy_rounded, color: Color(0xFF2196F3)),
@@ -359,7 +360,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
                     color: isDark ? Colors.white : Colors.black87,
                     fontSize: 12,
                   ),
-                  side: BorderSide(color: const Color(0xFF2196F3).withOpacity(0.3)),
+                  side: BorderSide(color: const Color(0xFF2196F3).withValues(alpha: 0.3)),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 )).toList(),
               ),
@@ -377,7 +378,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[200]!,
+          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey[200]!,
         ),
       ),
       child: Column(
@@ -411,7 +412,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: color, size: 20),
@@ -447,7 +448,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0xFF2196F3).withOpacity(0.3),
+          color: const Color(0xFF2196F3).withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -513,7 +514,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
           color: isDark ? const Color(0xFF2C2C2C) : Colors.blue[50],
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFF2196F3).withOpacity(0.3),
+            color: const Color(0xFF2196F3).withValues(alpha: 0.3),
           ),
         ),
         child: Icon(icon, color: const Color(0xFF2196F3)),
@@ -553,7 +554,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
                 borderRadius: BorderRadius.circular(3),
                 boxShadow: [
                   BoxShadow(
-                    color: color.withOpacity(0.5),
+                    color: color.withValues(alpha: 0.5),
                     blurRadius: 6,
                   ),
                 ],
@@ -578,13 +579,13 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
 
   Widget _buildFoodItemTile(BuildContext context, FoodItem item, int index, NutritionProvider provider, bool isDark) {
     return Dismissible(
-      key: Key('${item.id}_${index}'),
+      key: Key('${item.id}_$index'),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: Colors.red.withOpacity(0.2),
+          color: Colors.red.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(16),
         ),
         child: const Icon(Icons.delete, color: Colors.red),
@@ -596,10 +597,10 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[200]!,
+            color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey[200]!,
           ),
         ),
         child: Row(
@@ -607,7 +608,7 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[100],
+                color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(Icons.restaurant, size: 20, color: Color(0xFF7C3AED)),
@@ -687,10 +688,10 @@ class _DietTrackingScreenState extends State<DietTrackingScreen> {
                 height: 120, // Fixed height for consistency
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey[200]!,
+                    color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey[200]!,
                     width: 1,
                   ),
                 ),
@@ -860,57 +861,100 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
   }
 
   void _scanBarcode() async {
-    // Mock Barcode Scanning Logic
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark 
-                ? const Color(0xFF1E1E1E) 
-                : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(color: Color(0xFF7C3AED)),
-              const SizedBox(height: 20),
-              const Text(
-                'Scanning Barcode...',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Simulating camera scan',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
+    try {
+      // Navigate to barcode scanner screen
+      final String? barcode = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const BarcodeScannerScreen(),
+        ),
+      );
+
+      if (barcode == null || !mounted) return;
+
+      // Show loading dialog while searching
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.dark 
+                  ? const Color(0xFF1E1E1E) 
+                  : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(color: Color(0xFF7C3AED)),
+                const SizedBox(height: 20),
+                const Text(
+                  'Looking up product...',
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+                Text(
+                  'Barcode: $barcode',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    // Simulate delay
-    await Future.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-    Navigator.pop(context); // Close dialog
+      // Search for the product using Open Food Facts API
+      final barcodeService = BarcodeService();
+      final product = await barcodeService.searchByBarcode(barcode);
+      
+      if (!mounted) return;
+      Navigator.pop(context); // Close loading dialog
 
-    // Simulate finding a product (e.g., Oats)
-    final results = await context.read<NutritionProvider>().searchFood('oats');
-    if (results.isNotEmpty && mounted) {
-      _selectFood(results.first);
+      if (product != null && mounted) {
+        // Product found via barcode API
+        _selectFood(product);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Product found: ${product.name}'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else if (mounted) {
+        // Product not found in barcode database
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Product not found in barcode database.\nTry searching manually by name.'),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'Search',
+              textColor: Colors.white,
+              onPressed: () {
+                // Clear the search and let user type
+                _searchController.clear();
+                // Focus on search field (optional, requires FocusNode)
+              },
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.pop(context); // Close loading dialog if still open
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Product found: Oats'),
-          backgroundColor: Colors.green,
+        SnackBar(
+          content: Text('Error scanning barcode: ${e.toString()}'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     }
@@ -919,7 +963,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = const Color(0xFF7C3AED);
+    const primaryColor = Color(0xFF7C3AED);
 
     // Calculate nutrients for preview
     double previewCalories = 0;
@@ -942,38 +986,48 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
       previewFat = _selectedFood!.fat * multiplier;
     }
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF121212) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        children: [
-          // Header
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Add Food',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(), // Dismiss keyboard on tap outside
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          // Dismiss keyboard when scrolling
+          if (notification is ScrollStartNotification) {
+            FocusScope.of(context).unfocus();
+          }
+          return false;
+        },
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.85,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF121212) : Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Add Food',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
+              
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1040,6 +1094,58 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                     ),
                   ),
 
+                  // Loading Indicator for API Search
+                  if (_isSearching && _searchResults.isEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Color(0xFF7C3AED),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Searching food database...',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Checking Open Food Facts API',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                   // Search Results List (Overlay or inline)
                   if (_searchResults.isNotEmpty)
                     Container(
@@ -1049,7 +1155,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
+                            color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -1171,7 +1277,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: primaryColor.withOpacity(0.3),
+                          color: primaryColor.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Column(
@@ -1184,10 +1290,10 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              _buildNutrientPreview('Calories', '${previewCalories.toStringAsFixed(0)}', 'kcal', const Color(0xFFFF9800)),
-                              _buildNutrientPreview('Protein', '${previewProtein.toStringAsFixed(1)}', 'g', const Color(0xFF4CAF50)),
-                              _buildNutrientPreview('Carbs', '${previewCarbs.toStringAsFixed(1)}', 'g', const Color(0xFF2196F3)),
-                              _buildNutrientPreview('Fat', '${previewFat.toStringAsFixed(1)}', 'g', const Color(0xFFF44336)),
+                              _buildNutrientPreview('Calories', previewCalories.toStringAsFixed(0), 'kcal', const Color(0xFFFF9800)),
+                              _buildNutrientPreview('Protein', previewProtein.toStringAsFixed(1), 'g', const Color(0xFF4CAF50)),
+                              _buildNutrientPreview('Carbs', previewCarbs.toStringAsFixed(1), 'g', const Color(0xFF2196F3)),
+                              _buildNutrientPreview('Fat', previewFat.toStringAsFixed(1), 'g', const Color(0xFFF44336)),
                             ],
                           ),
                         ],
@@ -1225,7 +1331,7 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: primaryColor,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      disabledBackgroundColor: primaryColor.withOpacity(0.3),
+                      disabledBackgroundColor: primaryColor.withValues(alpha: 0.3),
                     ),
                     child: const Text(
                       'Add Food',
@@ -1237,6 +1343,8 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
             ),
           ),
         ],
+      ),
+    ),
       ),
     );
   }

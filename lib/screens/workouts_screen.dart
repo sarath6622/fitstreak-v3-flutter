@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../services/workout_service.dart';
 import '../models/muscle_summary.dart';
 import '../models/workout_exercise.dart';
@@ -30,7 +29,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
   final WorkoutService _workoutService = WorkoutService();
   final FirestoreService _firestoreService = FirestoreService();
 
-  List<String> _selectedMuscleGroups = [];
+  final List<String> _selectedMuscleGroups = [];
   String _selectedDuration = '60 min';
   List<WorkoutExercise> _generatedWorkout = [];
   String _selectedFilter = 'All'; // All, Upper, Lower, Push, Pull
@@ -176,7 +175,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
-                        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[200]!,
+                        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[200]!,
                       ),
                     ),
                   ),
@@ -190,7 +189,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                           height: 4,
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white.withOpacity(0.2) : Colors.grey[300],
+                            color: isDark ? Colors.white.withValues(alpha: 0.2) : Colors.grey[300],
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -227,7 +226,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                             icon: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100],
+                                color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100],
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(Icons.close, size: 18),
@@ -263,12 +262,12 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                           color: Theme.of(context).cardTheme.color,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[200]!,
+                            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[200]!,
                           ),
                           boxShadow: [
                             if (!isDark)
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.03),
+                                color: Colors.black.withValues(alpha: 0.03),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
@@ -281,7 +280,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryPurple.withOpacity(0.1),
+                              color: AppTheme.primaryPurple.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Center(
@@ -332,7 +331,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                     color: Theme.of(context).cardTheme.color,
                     border: Border(
                       top: BorderSide(
-                        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[200]!,
+                        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[200]!,
                       ),
                     ),
                   ),
@@ -341,7 +340,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                       // Secondary Actions (Icon Buttons)
                       Container(
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100],
+                          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100],
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: IconButton(
@@ -357,7 +356,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                       const SizedBox(width: 12),
                       Container(
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100],
+                          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100],
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: IconButton(
@@ -382,7 +381,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                               backgroundColor: const Color(0xFF00C853),
                               foregroundColor: Colors.white,
                               elevation: 4,
-                              shadowColor: const Color(0xFF00C853).withOpacity(0.4),
+                              shadowColor: const Color(0xFF00C853).withValues(alpha: 0.4),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
                               ),
@@ -420,8 +419,8 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: isHighlight 
-            ? AppTheme.primaryPurple.withOpacity(0.1)
-            : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100]),
+            ? AppTheme.primaryPurple.withValues(alpha: 0.1)
+            : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100]),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -607,7 +606,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withOpacity(0.2),
+              color: const Color(0xFF10B981).withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: const Color(0xFF10B981), size: 20),
@@ -752,7 +751,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: isDark ? AppTheme.primaryPurple.withOpacity(0.5) : Colors.transparent,
+                  color: isDark ? AppTheme.primaryPurple.withValues(alpha: 0.5) : Colors.transparent,
                 ),
               ),
             ),
@@ -768,7 +767,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                 setState(() => _selectedFilter = filter);
               },
               backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
-              selectedColor: AppTheme.primaryPurple.withOpacity(0.2),
+              selectedColor: AppTheme.primaryPurple.withValues(alpha: 0.2),
               labelStyle: TextStyle(
                 color: isSelected
                     ? AppTheme.primaryPurple
@@ -788,7 +787,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
               showCheckmark: false,
             ),
           );
-        }).toList(),
+        }),
         ],
       ),
     );
@@ -845,15 +844,20 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
     bool isDark, {
     bool isPriority = false,
   }) {
-    final status = _getRecoveryStatus(muscle);
-    final isReady = status == RecoveryStatus.ready;
-
+    // Get scientific recovery time for this muscle
+    final recoveryHoursTotal = WorkoutService.recoveryTimes[muscle.muscleGroup] ?? 48;
+    final recoveryDaysTotal = (recoveryHoursTotal / 24).round();
+    
+    // Calculate status based on specific recovery time
+    final hoursAgo = muscle.daysAgo * 24;
+    final isReady = hoursAgo >= recoveryHoursTotal;
+    
     // Status colors
     final statusColor = isReady ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
     final statusText = isReady ? 'Ready' : 'Recovering';
 
     // Priority colors
-    final priorityColor = const Color(0xFFFF3D00); // Vibrant Orange-Red for priority
+    const priorityColor = Color(0xFFFF3D00); // Vibrant Orange-Red for priority
 
     String daysText;
     if (muscle.daysAgo == 0) {
@@ -864,20 +868,15 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
       daysText = '${muscle.daysAgo}d ago';
     }
 
-    // Recovery progress calculation (3 days recovery period = 72 hours)
-    const recoveryDays = 3;
-    const recoveryHours = recoveryDays * 24;
-    final hoursAgo = muscle.daysAgo * 24;
-    final hoursRemaining = recoveryHours - hoursAgo;
-    final recoveryProgress = muscle.daysAgo / recoveryDays;
+    // Calculate progress
+    final hoursRemaining = recoveryHoursTotal - hoursAgo;
+    final recoveryProgress = hoursAgo / recoveryHoursTotal;
     final clampedProgress = recoveryProgress.clamp(0.0, 1.0);
     final recoveryPercentage = (clampedProgress * 100).round();
 
-
-
     // Format time remaining
     String formatTimeRemaining(int hours) {
-      if (hours <= 0) return 'Ready soon';
+      if (hours <= 0) return 'Ready now';
       final days = hours ~/ 24;
       final remainingHours = hours % 24;
       if (days > 0) {
@@ -893,33 +892,33 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
         curve: Curves.easeOutCubic,
         transform: Matrix4.identity()..scale(isSelected ? 1.02 : 1.0),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           // Clean border - subtle when unselected, bold when selected
           border: Border.all(
             color: isSelected
                 ? AppTheme.primaryPurple
-                : (isDark ? Colors.white.withOpacity(0.15) : Colors.black.withOpacity(0.1)),
-            width: isSelected ? 2.5 : 1,
+                : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05)),
+            width: isSelected ? 2 : 1,
           ),
           // Elevation effect for selected cards
           boxShadow: [
             if (isSelected)
               BoxShadow(
-                color: AppTheme.primaryPurple.withOpacity(0.3),
-                blurRadius: 16,
+                color: AppTheme.primaryPurple.withValues(alpha: 0.25),
+                blurRadius: 12,
                 spreadRadius: 0,
                 offset: const Offset(0, 4),
               ),
             if (!isSelected && !isDark)
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -936,71 +935,29 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withOpacity(0.2),
-                      Colors.black.withOpacity(0.6),
-                      Colors.black.withOpacity(0.9),
+                      Colors.black.withValues(alpha: 0.1),
+                      Colors.black.withValues(alpha: 0.5),
+                      Colors.black.withValues(alpha: 0.95),
                     ],
-                    stops: const [0.0, 0.5, 1.0],
+                    stops: const [0.0, 0.4, 1.0],
                   ),
                 ),
               ),
 
-              // Grey recovery overlay with blue energy glow (game-style)
+              // Grey recovery overlay (desaturated)
               if (!isReady)
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 500),
-                    width: double.infinity,
-                    child: Stack(
-                      children: [
-                        // Grey desaturated overlay
-                        FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: 1 - clampedProgress,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                                colors: [
-                                  Colors.grey.withOpacity(0.7),
-                                  Colors.grey.withOpacity(0.5),
-                                  Colors.grey.withOpacity(0.2),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Blue energy glow on recovered portion
-                        FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: clampedProgress,
-                          child: AnimatedBuilder(
-                            animation: _pulseAnimation,
-                            builder: (context, child) {
-                              return Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    colors: [
-                                      statusColor.withOpacity(0.0),
-                                      statusColor.withOpacity(0.1 * _pulseAnimation.value),
-                                      statusColor.withOpacity(0.2 * _pulseAnimation.value),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+                  child: FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: 1.0, // Cover full width
+                    child: Container(
+                      color: Colors.black.withValues(alpha: 0.3), // Darken the recovering card slightly
                     ),
                   ),
                 ),
 
-              // Subtle selection tint (no overlay blocking content)
+              // Subtle selection tint
               if (isSelected)
                 Container(
                   decoration: BoxDecoration(
@@ -1008,8 +965,8 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        AppTheme.primaryPurple.withOpacity(0.15),
-                        AppTheme.primaryPurple.withOpacity(0.05),
+                        AppTheme.primaryPurple.withValues(alpha: 0.1),
+                        AppTheme.primaryPurple.withValues(alpha: 0.05),
                       ],
                     ),
                   ),
@@ -1017,446 +974,297 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
               
               // Content Layer
               Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  mainAxisSize: MainAxisSize.max,
                   children: [
-                    // Top Row: Selection badge (top-right corner)
+                    // Top Row: Status Icon or Checkmark
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Checkmark badge - only when selected
+                        // Energy Bolt for recovering
+                        if (!isReady)
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.bolt_rounded,
+                              color: statusColor,
+                              size: 14,
+                            ),
+                          )
+                        else if (isPriority)
+                           Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: priorityColor.withValues(alpha: 0.2),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: priorityColor.withValues(alpha: 0.5), width: 1),
+                            ),
+                            child: const Icon(
+                              Icons.local_fire_department_rounded,
+                              color: priorityColor,
+                              size: 14,
+                            ),
+                          )
+                        else
+                          const SizedBox(width: 24), // Spacer
+
+                        // Selection Checkmark
                         if (isSelected)
-                          AnimatedScale(
-                            scale: isSelected ? 1.0 : 0.0,
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeOutBack,
-                            child: Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryPurple,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.3),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.check_rounded,
-                                color: Colors.white,
-                                size: 16,
-                              ),
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryPurple,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.3),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 14,
                             ),
                           ),
                       ],
                     ),
                     
-                    // Bottom Content: Muscle name and status
-                    Flexible(
-                      child: SingleChildScrollView(
-                        physics: const NeverScrollableScrollPhysics(),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                        // Muscle Group Name with energy icon for recovering
-                        Row(
-                          children: [
-                            if (!isReady)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: Icon(
-                                  Icons.bolt,
-                                  color: statusColor,
-                                  size: 16,
-                                  shadows: const [
-                                    Shadow(
-                                      color: Colors.black,
-                                      offset: Offset(0, 1),
-                                      blurRadius: 3,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            Flexible(
-                              child: Text(
-                                muscle.muscleGroup,
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                  letterSpacing: 0.3,
-                                  height: 1.1,
-                                  shadows: [
-                                    Shadow(
-                                      color: Colors.black,
-                                      offset: Offset(0, 1),
-                                      blurRadius: 3,
-                                    ),
-                                  ],
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-
-                        // Energy Recovery Bar (for recovering muscles)
-                        if (!isReady) ...[
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Recovery Energy',
-                                style: TextStyle(
-                                  fontSize: 8,
-                                  color: Colors.white.withOpacity(0.7),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                '$recoveryPercentage%',
-                                style: TextStyle(
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.bold,
-                                  color: statusColor,
-                                ),
-                              ),
-                            ],
+                    // Bottom Content
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Muscle Name
+                        Text(
+                          muscle.muscleGroup,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: -0.5,
+                            height: 1.1,
                           ),
-                          const SizedBox(height: 3),
-                          // Energy bar with shimmer
-                          Container(
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.4),
-                              borderRadius: BorderRadius.circular(2.5),
-                            ),
-                            child: Stack(
-                              children: [
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 500),
-                                  width: double.infinity,
+                        ),
+                        const SizedBox(height: 2),
+
+                        if (!isReady) ...[
+                          // Recovery Progress Bar
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
                                   child: FractionallySizedBox(
                                     alignment: Alignment.centerLeft,
                                     widthFactor: clampedProgress,
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            statusColor,
-                                            statusColor.withOpacity(0.8),
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(2.5),
+                                        color: statusColor,
+                                        borderRadius: BorderRadius.circular(2),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: statusColor.withOpacity(0.5),
+                                            color: statusColor.withValues(alpha: 0.4),
                                             blurRadius: 4,
-                                            spreadRadius: 1,
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
                                 ),
-                                // Shimmer effect
-                                AnimatedBuilder(
-                                  animation: _shimmerAnimation,
-                                  builder: (context, child) {
-                                    return Positioned(
-                                      left: _shimmerAnimation.value * 200 - 50,
-                                      child: Container(
-                                        width: 30,
-                                        height: 5,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Colors.transparent,
-                                              Colors.white.withOpacity(0.4),
-                                              Colors.transparent,
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                        ],
-
-                        // Status Line
-                        Row(
-                          children: [
-                            Container(
-                              width: 5,
-                              height: 5,
-                              decoration: BoxDecoration(
-                                color: statusColor,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: statusColor.withOpacity(0.6),
-                                    blurRadius: 4,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
                               ),
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                '$statusText • $daysText',
-                                style: TextStyle(
-                                  color: Colors.white.withOpacity(0.9),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w500,
-                                  shadows: const [
-                                    Shadow(
-                                      color: Colors.black45,
-                                      offset: Offset(0, 1),
-                                      blurRadius: 2,
-                                    ),
-                                  ],
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        // Countdown timer (for recovering muscles)
-                        if (!isReady) ...[
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.schedule,
-                                color: statusColor,
-                                size: 10,
-                              ),
-                              const SizedBox(width: 3),
+                              const SizedBox(width: 6),
                               Text(
-                                'Ready in: ${formatTimeRemaining(hoursRemaining)}',
+                                '$recoveryPercentage%',
                                 style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
                                   color: statusColor,
-                                  shadows: const [
-                                    Shadow(
-                                      color: Colors.black45,
-                                      offset: Offset(0, 1),
-                                      blurRadius: 2,
-                                    ),
-                                  ],
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
-                        ],
-
-                        // Recovery boost button (for recovering muscles)
-                        if (!isReady) ...[
                           const SizedBox(height: 4),
+                          
+                          // Status Text
+                          Row(
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: statusColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Recovering • $daysText',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          
+                          // Ready in text
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.schedule_rounded,
+                                size: 12,
+                                color: statusColor,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Ready in: ${formatTimeRemaining(hoursRemaining)}',
+                                style: TextStyle(
+                                  color: statusColor,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          
+                          const SizedBox(height: 4),
+                          
+                          // Speed Up Button
                           GestureDetector(
                             onTap: () {
                               HapticFeedback.lightImpact();
                               _showRecoveryTips(muscle.muscleGroup);
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    const Color(0xFF10B981).withOpacity(0.25),
-                                    const Color(0xFF059669).withOpacity(0.25),
-                                  ],
-                                ),
+                                color: const Color(0xFF10B981).withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: const Color(0xFF10B981).withOpacity(0.4),
+                                  color: const Color(0xFF10B981).withValues(alpha: 0.3),
                                   width: 1,
                                 ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
-                                    Icons.favorite,
+                                  const Icon(
+                                    Icons.favorite_rounded,
                                     size: 9,
-                                    color: const Color(0xFF10B981).withOpacity(0.9),
+                                    color: Color(0xFF10B981),
                                   ),
                                   const SizedBox(width: 3),
-                                  Text(
-                                    'Speed Up Recovery',
-                                    style: TextStyle(
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF10B981).withOpacity(0.9),
-                                      letterSpacing: 0.3,
+                                  const Flexible(
+                                    child: Text(
+                                      'Speed Up Recovery',
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF10B981),
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                   const SizedBox(width: 2),
-                                  Icon(
-                                    Icons.chevron_right,
-                                    size: 9,
-                                    color: const Color(0xFF10B981).withOpacity(0.7),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 10,
+                                    color: Color(0xFF10B981),
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                        ],
-
-                        // AI Suggestion badge - bottom, only when unselected and ready
-                        if (isReady && !isSelected) ...[
-                          const SizedBox(height: 6),
-                          // AI Suggested / Priority Tag
-                          Container(
-                            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-                            decoration: BoxDecoration(
-                              color: isPriority
-                                  ? const Color(0xFFFF3D00).withOpacity(0.2) // Priority bg
-                                  : AppTheme.primaryPurple.withOpacity(0.2), // Standard bg
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: isPriority
-                                    ? const Color(0xFFFF3D00).withOpacity(0.5)
-                                    : AppTheme.primaryPurple.withOpacity(0.3),
-                                width: 1,
+                        ] else ...[
+                          // Ready State
+                          Row(
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: statusColor,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: statusColor.withValues(alpha: 0.5),
+                                      blurRadius: 4,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              boxShadow: isPriority ? [
-                                BoxShadow(
-                                  color: const Color(0xFFFF3D00).withOpacity(0.2),
-                                  blurRadius: 8,
-                                  spreadRadius: 0,
+                              const SizedBox(width: 6),
+                              Text(
+                                'Ready • $daysText',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                              ] : null,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  isPriority ? Icons.local_fire_department_rounded : Icons.auto_awesome,
-                                  size: 12,
-                                  color: isPriority ? const Color(0xFFFF3D00) : AppTheme.primaryPurple,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  isPriority ? 'Top Priority' : 'AI Suggested',
-                                  style: TextStyle(
-                                    color: isPriority ? const Color(0xFFFF3D00) : AppTheme.primaryPurple,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.3,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
+                          
+                          if (isPriority || !isSelected) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: isPriority 
+                                    ? priorityColor.withValues(alpha: 0.15)
+                                    : AppTheme.primaryPurple.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isPriority 
+                                      ? priorityColor.withValues(alpha: 0.3)
+                                      : AppTheme.primaryPurple.withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isPriority ? Icons.local_fire_department_rounded : Icons.auto_awesome,
+                                    size: 10,
+                                    color: isPriority ? priorityColor : AppTheme.primaryPurple,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isPriority ? 'Top Priority' : 'AI Suggested',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: isPriority ? priorityColor : AppTheme.primaryPurple,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ],
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBottomBar(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 34),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Theme.of(context).cardTheme.color!.withOpacity(0.0),
-            Theme.of(context).cardTheme.color!,
-          ],
-          stops: const [0.0, 0.3],
-        ),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: ElevatedButton(
-          onPressed: _selectedMuscleGroups.isEmpty || _isGenerating
-              ? null
-              : _generateWorkout,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryPurple,
-            foregroundColor: Colors.white,
-            disabledBackgroundColor: isDark ? const Color(0xFF374151) : Colors.grey[300],
-            disabledForegroundColor: isDark ? Colors.grey[600] : Colors.grey[500],
-            elevation: _selectedMuscleGroups.isEmpty ? 0 : 4,
-            shadowColor: AppTheme.primaryPurple.withOpacity(0.3),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          child: _isGenerating
-              ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2.5,
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (_selectedMuscleGroups.isNotEmpty) ...[
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '${_selectedMuscleGroups.length}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                    ],
-                    Text(
-                      _selectedMuscleGroups.isEmpty
-                          ? 'Select Muscles to Start'
-                          : 'Generate Workout',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    if (_selectedMuscleGroups.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward_rounded),
-                    ],
                   ],
                 ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1521,26 +1329,7 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> with TickerProviderStat
     );
   }
 
-  Widget _buildMetadataItem(IconData icon, String text, bool isDark) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 16,
-          color: isDark ? AppTheme.textTertiary : AppTheme.lightTextSecondary,
-        ),
-        const SizedBox(width: 6),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: isDark ? AppTheme.textSecondary : AppTheme.lightText,
-          ),
-        ),
-      ],
-    );
-  }
+
 
   Widget _buildMuscleGridSkeleton() {
     return GridView.builder(
